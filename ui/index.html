@@ -102,28 +102,27 @@
                   <div class="artist" data-bind="artist"></div>
                 </div>
               </div>
-              <div class="media-ctrl-row" id="bar">
-                <div class="transport">
-                  <button type="button" class="t-key" data-a="prev" aria-label="Предыдущий трек">
-                    <svg viewBox="0 0 24 24"><path d="M7 6v12M18 6.5v11l-8-5.5Z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-                  </button>
-                  <button type="button" class="t-key play" data-a="toggle" aria-label="Пауза или воспроизведение">
-                    <span class="swap">
-                      <svg viewBox="0 0 24 24" class="i-pause"><rect x="6.5" y="5" width="3.8" height="14" rx="1.1" fill="currentColor"/><rect x="13.7" y="5" width="3.8" height="14" rx="1.1" fill="currentColor"/></svg>
-                      <svg viewBox="0 0 24 24" class="i-play"><path d="M8 5.4v13.2a.9.9 0 0 0 1.4.8l10.2-6.6a.9.9 0 0 0 0-1.6L9.4 4.6A.9.9 0 0 0 8 5.4Z" fill="currentColor"/></svg>
-                    </span>
-                  </button>
-                  <button type="button" class="t-key" data-a="next" aria-label="Следующий трек">
-                    <svg viewBox="0 0 24 24"><path d="M17 6v12M6 6.5v11l8-5.5Z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-                  </button>
+              <div class="m-bar" id="bar">
+                <span class="t" id="tCur">0:00</span>
+                <div class="track-hit" id="seek">
+                  <span class="seek-tip" id="seekTip" hidden>0:00</span>
+                  <div class="track"><div class="fill" id="fill"></div></div>
                 </div>
-                <div class="scrub-wrap">
-                  <div class="track-hit" id="seek">
-                    <span class="seek-tip" id="seekTip" hidden>0:00</span>
-                    <div class="track"><div class="fill" id="fill"></div></div>
-                  </div>
-                  <div class="scrub-times"><span id="tCur">0:00</span><span id="tLeft">-0:00</span></div>
-                </div>
+                <span class="t" id="tLeft">-0:00</span>
+              </div>
+              <div class="m-ctrl">
+                <button type="button" data-a="prev" aria-label="Предыдущий трек">
+                  <svg viewBox="0 0 24 24"><path d="M7 5.5v13M19 6.2v11.6a.8.8 0 0 1-1.2.7L9.6 12.7a.8.8 0 0 1 0-1.4l8.2-5.8a.8.8 0 0 1 1.2.7Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <button type="button" data-a="toggle" class="big" aria-label="Пауза или воспроизведение">
+                  <span class="swap">
+                    <svg viewBox="0 0 24 24" class="i-pause"><rect x="6" y="4.5" width="4.2" height="15" rx="1.3" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.3" fill="currentColor"/></svg>
+                    <svg viewBox="0 0 24 24" class="i-play"><path d="M7.5 5.3v13.4a1 1 0 0 0 1.5.9l10.6-6.7a1 1 0 0 0 0-1.8L9 4.4a1 1 0 0 0-1.5.9Z" fill="currentColor"/></svg>
+                  </span>
+                </button>
+                <button type="button" data-a="next" aria-label="Следующий трек">
+                  <svg viewBox="0 0 24 24"><path d="M17 5.5v13M5 6.2v11.6a.8.8 0 0 0 1.2.7l8.2-5.8a.8.8 0 0 0 0-1.4L6.2 5.5a.8.8 0 0 0-1.2.7Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
               </div>
             </div>
 

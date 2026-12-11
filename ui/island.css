@@ -304,7 +304,7 @@ body.cam-on .pd.cam { display: block; background: var(--green); box-shadow: 0 0 
 }
 .art-s { width: 22px; height: 22px; border-radius: 6px; }
 .art-m { width: 38px; height: 38px; border-radius: 9px; }
-.art-l { width: 46px; height: 46px; border-radius: 9px; }
+.art-l { width: 42px; height: 42px; border-radius: 9px; }
 .art-l::before {
   content: "";
   position: absolute;
@@ -439,10 +439,10 @@ body.cam-on .pd.cam { display: block; background: var(--green); box-shadow: 0 0 
 .mic-btn.muted .i-mic-off { display: block; }
 .dnd-btn.on { background: var(--amber-soft); color: var(--amber); border-color: color-mix(in srgb, var(--amber) 30%, transparent); }
 
-/* === DECK STAGE (FIXED 114px HEIGHT) === */
+/* === DECK STAGE (FIXED 126px HEIGHT) === */
 .deck-stage {
   position: relative;
-  height: 114px;
+  height: 126px;
   flex: none;
 }
 
@@ -508,44 +508,42 @@ body.cam-on .pd.cam { display: block; background: var(--green); box-shadow: 0 0 
 .title { font-size: 13px; font-weight: 600; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .artist { font-size: 11.5px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.media-ctrl-row { display: flex; align-items: center; gap: 8px; }
-.media-ctrl-row.off .scrub-wrap { opacity: 0.35; pointer-events: none; }
+.m-bar { display: flex; align-items: center; gap: 8px; transition: opacity 240ms ease; }
+.m-bar.off { opacity: 0.3; pointer-events: none; }
+.m-bar .t { font-family: var(--font-mono); font-size: 10px; color: var(--dim); font-variant-numeric: tabular-nums; min-width: 31px; flex: none; }
+.m-bar .t:last-child { text-align: right; }
 
-.transport { display: flex; align-items: center; gap: 3px; flex: none; }
-.t-key {
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--dim);
+.m-ctrl { display: flex; justify-content: center; align-items: center; gap: 22px; margin-top: -2px; }
+.m-ctrl button {
+  width: 30px;
+  height: 30px;
   display: grid;
   place-items: center;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--fg);
   padding: 0;
   cursor: pointer;
-  transition: background-color 140ms var(--ease), color 140ms var(--ease), transform 110ms var(--ease);
+  transition: background-color 180ms ease, transform 220ms var(--ease);
 }
-.t-key svg { width: 13px; height: 13px; }
-.t-key:hover { background: var(--keycap); color: var(--fg); }
-.t-key:active { transform: scale(0.93); }
-.t-key.play {
-  width: 28px;
-  background: var(--keycap);
-  color: var(--fg);
-  border-color: var(--hairline-strong);
-  box-shadow: inset 0 1px 0 var(--bevel-top);
-}
-.t-key.play:hover { background: var(--keycap-hover); }
+.m-ctrl button:hover { background: var(--keycap); }
+.m-ctrl button:active { transform: scale(0.88); }
+.m-ctrl svg { width: 17px; height: 17px; }
+.m-ctrl .big { width: 32px; height: 32px; }
+.m-ctrl .big .swap { width: 22px; height: 22px; }
+.m-ctrl .big svg { width: 22px; height: 22px; }
 
 .swap { position: relative; width: 13px; height: 13px; display: block; }
 .swap svg { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 150ms var(--ease), transform 180ms var(--ease); }
 .island.playing .i-play, .island:not(.playing) .i-pause { opacity: 0; transform: scale(0.7); }
 .island.tpaused .i-tpause, .island:not(.tpaused) .i-tplay { opacity: 0; transform: scale(0.7); }
 
-.scrub-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .track-hit {
+  flex: 1;
+  min-width: 0;
   position: relative;
-  height: 12px;
+  height: 14px;
   display: flex;
   align-items: center;
   cursor: pointer;
@@ -562,13 +560,14 @@ body.cam-on .pd.cam { display: block; background: var(--green); box-shadow: 0 0 
 .track .fill {
   width: 100%;
   height: 100%;
-  background: var(--accent);
+  background: var(--fg);
+  border-radius: 2px;
   transform-origin: left center;
   transform: scaleX(0);
 }
 .seek-tip {
   position: absolute;
-  bottom: 14px;
+  bottom: 15px;
   left: 0;
   transform: translateX(-50%);
   padding: 1px 5px;
@@ -582,14 +581,6 @@ body.cam-on .pd.cam { display: block; background: var(--green); box-shadow: 0 0 
   white-space: nowrap;
 }
 .seek-tip[hidden] { display: none; }
-.scrub-times {
-  display: flex;
-  justify-content: space-between;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
 
 /* Empty-state Hub (No media playing) */
 .hub-media-empty { display: flex; flex-direction: column; justify-content: space-between; height: 100%; }
