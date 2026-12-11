@@ -30,6 +30,7 @@
   --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   --font-mono: "Cascadia Mono", "JetBrains Mono", "Consolas", monospace;
   --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  color-scheme: dark;
 }
 
 /* === PURE OLED === */
@@ -78,6 +79,7 @@ body[data-theme="aluminum"] {
   --green-soft: rgba(29, 154, 92, 0.14);
   --red: #cf3438;
   --red-soft: rgba(207, 52, 56, 0.14);
+  color-scheme: light;
 }
 
 * { box-sizing: border-box; }
@@ -714,7 +716,7 @@ body.cam-on .pd.cam { display: block; background: var(--green); box-shadow: 0 0 
 }
 .tick-marks i { width: 1px; height: 7px; background: var(--tick-col); }
 
-.audio-right-well { justify-content: flex-start; gap: 6px; }
+.audio-right-well { justify-content: flex-start; gap: 5px; padding: 8px 9px; }
 .sub-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex: none; }
 .sub-title { font-size: 11px; font-weight: 500; color: var(--dim); display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .sub-cnt { font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
@@ -762,16 +764,20 @@ body.cam-on .pd.cam { display: block; background: var(--green); box-shadow: 0 0 
   display: flex;
   flex-direction: column;
   gap: 3px;
-  scrollbar-width: thin;
+  padding-right: 2px;
 }
 .audio-list[hidden] { display: none; }
-.audio-list::-webkit-scrollbar, .pocket-list::-webkit-scrollbar { width: 3px; }
+.audio-list::-webkit-scrollbar, .pocket-list::-webkit-scrollbar { width: 3px; height: 3px; background: transparent; }
+.audio-list::-webkit-scrollbar-track, .pocket-list::-webkit-scrollbar-track { background: transparent; }
+.audio-list::-webkit-scrollbar-button, .pocket-list::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+.audio-list::-webkit-scrollbar-corner, .pocket-list::-webkit-scrollbar-corner { background: transparent; }
 .audio-list::-webkit-scrollbar-thumb, .pocket-list::-webkit-scrollbar-thumb { background: var(--hairline-strong); border-radius: 3px; }
+.audio-list::-webkit-scrollbar-thumb:hover, .pocket-list::-webkit-scrollbar-thumb:hover { background: var(--muted); }
 
 .adev {
   flex: none;
-  min-height: 24px;
-  padding: 3px 7px;
+  min-height: 21px;
+  padding: 2px 7px;
   border-radius: 6px;
   border: 1px solid transparent;
   background: transparent;
@@ -834,7 +840,7 @@ body.cam-on .pd.cam { display: block; background: var(--green); box-shadow: 0 0 
   display: flex;
   flex-direction: column;
   gap: 3px;
-  scrollbar-width: thin;
+  padding-right: 2px;
 }
 .pocket-empty { font-size: 10.5px; color: var(--muted); text-align: center; margin: auto 0; line-height: 1.3; }
 .pocket-empty[hidden] { display: none; }
