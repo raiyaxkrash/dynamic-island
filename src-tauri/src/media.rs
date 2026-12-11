@@ -29,6 +29,7 @@ const MAX_ART_PX: u32 = 128;
 
 enum MediaCmd {
     Refresh,
+    PropsChanged,
     Action(String),
     Seek(f64),
     CycleSession,
@@ -114,7 +115,18 @@ fn downscale_wic(raw: &[u8]) -> Option<Vec<u8>> {
     wic::downscale_png(raw, MAX_ART_PX, 65_536)
 }
 
-fn art(props: &Props) -> Option<String> {
+fn fnv1a_64(bytes: &[u8]) -> u64 {
+    let mut h: u64 = 0xcbf29ce484222325;
+    for &b in bytes {
+        h ^= b as u64;
+        h = h.wrapping_mul(0x100000001b3);
+    }
+    h
+}
+
+/// Читает обложку, проверяя FNV-1a хэш сырых байт: если обложка та же, пропускает WIC-кодирование.
+/// Возвращает `Some((hash, Option<data_url>))` — `None` в `data_url` означает, что байты не менялись.
+fn read_art_if_changed(props: &Props, known_hash: Option<u64>) -> Option<(u64, Option<String>)> {
     let reference = props.Thumbnail().ok()?;
     let stream = reference.OpenReadAsync().ok()?.join().ok()?;
     let size = stream.Size().ok()? as u32;
@@ -127,21 +139,32 @@ fn art(props: &Props) -> Option<String> {
     let mut buf = vec![0u8; size as usize];
     reader.ReadBytes(&mut buf).ok()?;
 
+    let hash = fnv1a_64(&buf);
+    if known_hash == Some(hash) {
+        return Some((hash, None));
+    }
+
     let (final_bytes, mime) = match downscale_wic(&buf) {
         Some(png) => (png, "image/png".to_string()),
         None => (buf, sanitize_image_mime(&raw_mime)),
     };
-    Some(format!(
-        "data:{};base64,{}",
-        mime,
-        base64::engine::general_purpose::STANDARD.encode(&final_bytes)
+    Some((
+        hash,
+        Some(format!(
+            "data:{};base64,{}",
+            mime,
+            base64::engine::general_purpose::STANDARD.encode(&final_bytes)
+        )),
     ))
 }
 
 struct Cache {
     key: String,
     art: Option<String>,
+    art_hash: Option<u64>,
+    prev_track_hash: Option<u64>,
     art_retries: u8,
+    stale_checks: u8,
 }
 
 struct TrackedSession {
@@ -158,7 +181,7 @@ impl TrackedSession {
         let t_props = session
             .MediaPropertiesChanged(&TypedEventHandler::<Session, MediaPropertiesChangedEventArgs>::new(
                 move |_, _| {
-                    let _ = tx1.send(MediaCmd::Refresh);
+                    let _ = tx1.send(MediaCmd::PropsChanged);
                     Ok(())
                 },
             ))
@@ -239,6 +262,7 @@ fn read(
     source: &str,
     session_count: usize,
     session_index: usize,
+    force_art_check: bool,
     cache: &mut Cache,
 ) -> windows::core::Result<Value> {
     let props = session.TryGetMediaPropertiesAsync()?.join()?;
@@ -246,13 +270,49 @@ fn read(
     let artist = props.Artist()?.to_string();
 
     let key = format!("{source}\u{1}{title}\u{1}{artist}");
-    if key != cache.key {
+    let track_changed = key != cache.key;
+    if track_changed {
+        cache.prev_track_hash = cache.art_hash;
         cache.key = key;
-        cache.art = art(&props);
         cache.art_retries = 0;
-    } else if cache.art.is_none() && cache.art_retries < 5 {
-        cache.art_retries += 1;
-        cache.art = art(&props);
+        cache.stale_checks = 0;
+    }
+
+    let should_check_art = track_changed
+        || force_art_check
+        || (cache.art.is_none() && cache.art_retries < 6)
+        || cache.stale_checks > 0;
+
+    if should_check_art {
+        if !track_changed && cache.art.is_none() {
+            cache.art_retries = cache.art_retries.saturating_add(1);
+        }
+        if !track_changed && cache.stale_checks > 0 {
+            cache.stale_checks -= 1;
+        }
+        match read_art_if_changed(&props, cache.art_hash) {
+            Some((hash, Some(data_url))) => {
+                cache.art_hash = Some(hash);
+                cache.art = Some(data_url);
+                if Some(hash) != cache.prev_track_hash {
+                    cache.stale_checks = 0;
+                }
+            }
+            Some((hash, None)) => {
+                // Хэш совпал с уже загруженной обложкой: если трек только сменился и плеер ещё
+                // отдаёт старую обложку (частая особенность Chrome/Spotify/Яндекс), перепроверим
+                // несколько раз с коротким интервалом.
+                if track_changed && Some(hash) == cache.prev_track_hash {
+                    cache.stale_checks = 6;
+                }
+            }
+            None => {
+                if track_changed {
+                    cache.art = None;
+                    cache.art_hash = None;
+                }
+            }
+        }
     }
 
     let playing = session.GetPlaybackInfo()?.PlaybackStatus()? == Status::Playing;
@@ -308,7 +368,14 @@ pub fn spawn(app: AppHandle) {
             },
         ));
 
-        let mut cache = Cache { key: String::new(), art: None, art_retries: 0 };
+        let mut cache = Cache {
+            key: String::new(),
+            art: None,
+            art_hash: None,
+            prev_track_hash: None,
+            art_retries: 0,
+            stale_checks: 0,
+        };
         let mut last: Option<Value> = None;
         let mut last_art: Option<Option<String>> = None;
         let mut pinned_source: Option<String> = None;
@@ -326,9 +393,14 @@ pub fn spawn(app: AppHandle) {
             }
 
             let mut need_refresh = false;
+            let mut force_art = false;
             for cmd in cmds {
                 match cmd {
                     MediaCmd::Refresh => need_refresh = true,
+                    MediaCmd::PropsChanged => {
+                        need_refresh = true;
+                        force_art = true;
+                    }
                     MediaCmd::CycleSession => {
                         let sessions = collect_sessions(&mgr);
                         if sessions.len() > 1 {
@@ -340,6 +412,7 @@ pub fn spawn(app: AppHandle) {
                             pinned_source = Some(sessions[next_idx].1.clone());
                         }
                         need_refresh = true;
+                        force_art = true;
                     }
                     MediaCmd::Action(what) => {
                         if let Some((session, _, _, _)) = pick_session(&mgr, &mut pinned_source) {
@@ -376,8 +449,11 @@ pub fn spawn(app: AppHandle) {
                     if tracked.as_ref().map(|t| t.source.as_str()) != Some(src.as_str()) {
                         tracked = Some(TrackedSession::attach(session.clone(), src.clone(), &tx));
                     }
-                    read(&session, &src, count, idx, &mut cache).unwrap_or_else(|_| {
+                    read(&session, &src, count, idx, force_art, &mut cache).unwrap_or_else(|_| {
                         cache.art = None;
+                        cache.art_hash = None;
+                        cache.prev_track_hash = None;
+                        cache.stale_checks = 0;
                         cache.key.clear();
                         json!({ "active": false })
                     })
@@ -385,6 +461,9 @@ pub fn spawn(app: AppHandle) {
                 None => {
                     tracked = None;
                     cache.art = None;
+                    cache.art_hash = None;
+                    cache.prev_track_hash = None;
+                    cache.stale_checks = 0;
                     cache.key.clear();
                     json!({ "active": false })
                 }
@@ -392,9 +471,9 @@ pub fn spawn(app: AppHandle) {
 
             let active = v.get("active").and_then(|b| b.as_bool()).unwrap_or(false);
             let playing = v.get("playing").and_then(|b| b.as_bool()).unwrap_or(false);
-            let waiting_art = active && cache.art.is_none() && cache.art_retries < 5;
+            let waiting_art = active && ((cache.art.is_none() && cache.art_retries < 6) || cache.stale_checks > 0);
             timeout = if waiting_art {
-                Duration::from_secs(1)
+                Duration::from_millis(600)
             } else if active && playing {
                 Duration::from_secs(3)
             } else {
@@ -460,6 +539,12 @@ mod tests {
         assert_eq!(fit_128(512, 256), (128, 64));
         assert_eq!(fit_128(300, 600), (64, 128));
         assert_eq!(fit_128(1000, 1), (128, 1));
+    }
+
+    #[test]
+    fn fnv1a_distinguishes_different_thumbnails() {
+        assert_ne!(fnv1a_64(b"cover-track-a"), fnv1a_64(b"cover-track-b"));
+        assert_eq!(fnv1a_64(b"same-album"), fnv1a_64(b"same-album"));
     }
 
     #[test]
