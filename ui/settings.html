@@ -7,23 +7,23 @@
   <style>
     :root {
       --bg: #0c0c0e;
-      --surface: #141417;
-      --card: #17171b;
-      --raised: #202026;
-      --line: rgba(255, 255, 255, 0.08);
-      --line-strong: rgba(255, 255, 255, 0.14);
-      --bevel: rgba(255, 255, 255, 0.09);
-      --fg: #f2f2f4;
-      --fg-secondary: #9b9ba4;
-      --dim: #73737e;
-      --on: #f09a36;
-      --off: #27272e;
-      --green: #45c486;
-      --warn: #f09a36;
-      --danger: #e54d4d;
-      --ease: cubic-bezier(0.23, 1, 0.32, 1);
-      --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-      --font-mono: "Cascadia Mono", "JetBrains Mono", "Consolas", monospace;
+      --surface: #141416;
+      --card: #161618;
+      --raised: #2c2c30;
+      --pill: #3a3a3e;
+      --line: rgba(255, 255, 255, 0.07);
+      --line-strong: rgba(255, 255, 255, 0.13);
+      --fg: #f5f5f7;
+      --fg-secondary: #a1a1a8;
+      --dim: #7a7a82;
+      --on: #0a84ff;
+      --off: #2c2c30;
+      --green: #30d158;
+      --warn: #ff9f0a;
+      --danger: #ff453a;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "Cascadia Mono", "Consolas", monospace;
       color-scheme: dark;
     }
     * { box-sizing: border-box; }
@@ -40,13 +40,64 @@
     button { font: inherit; color: inherit; }
     :focus-visible { outline: 2px solid var(--on); outline-offset: 2px; }
 
-    header { height: 50px; flex: none; display: flex; align-items: center; gap: 11px; padding: 0 12px 0 16px; border-bottom: 1px solid var(--line); }
-    .logo { width: 30px; height: 12px; border-radius: 6px; background: #000; border: 1px solid var(--line-strong); position: relative; box-shadow: inset 0 1px 0 var(--bevel); }
-    .logo::after { content: ""; position: absolute; right: 4px; top: 3px; width: 4px; height: 4px; border-radius: 50%; background: var(--on); }
-    header h1 { flex: 1; margin: 0; font-size: 14.5px; font-weight: 600; letter-spacing: -0.01em; }
-    .ver-pill { font-family: var(--font-mono); font-size: 11px; color: var(--dim); padding: 2px 7px; border-radius: 6px; background: var(--surface); border: 1px solid var(--line); }
-    .close { width: 30px; height: 30px; border: 1px solid transparent; border-radius: 8px; background: transparent; cursor: pointer; display: grid; place-items: center; color: var(--dim); transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease); }
-    .close:hover { background: rgba(229, 77, 77, 0.16); border-color: rgba(229, 77, 77, 0.32); color: var(--danger); }
+    header {
+      height: 54px;
+      flex: none;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 14px 0 18px;
+    }
+    .logo {
+      width: 30px;
+      height: 14px;
+      border-radius: 99px;
+      background: #000;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      position: relative;
+      flex: none;
+    }
+    .logo::after {
+      content: "";
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--on);
+      box-shadow: 0 0 6px rgba(10, 132, 255, 0.7);
+    }
+    header h1 {
+      flex: 1;
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+    .ver-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--dim);
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--line);
+    }
+    .close {
+      width: 30px;
+      height: 30px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      color: var(--dim);
+      transition: background-color 140ms var(--ease), color 140ms var(--ease);
+    }
+    .close:hover { background: rgba(255, 255, 255, 0.10); color: var(--fg); }
     .close svg { width: 15px; height: 15px; }
 
     .tabs {
@@ -54,199 +105,271 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 4px;
-      margin: 12px 16px 10px;
+      margin: 2px 18px 12px;
       padding: 4px;
-      border-radius: 11px;
+      border-radius: 13px;
       background: var(--surface);
       border: 1px solid var(--line);
     }
     .tab-btn {
-      height: 30px;
-      border: 1px solid transparent;
-      border-radius: 7px;
+      height: 32px;
+      border: none;
+      border-radius: 9px;
       background: transparent;
       color: var(--dim);
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 500;
       cursor: pointer;
-      transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
+      transition: background-color 160ms var(--ease), color 160ms var(--ease);
     }
     .tab-btn:hover { color: var(--fg-secondary); }
     .tab-btn.active {
       background: var(--raised);
-      border-color: var(--line-strong);
       color: var(--fg);
-      box-shadow: inset 0 1px 0 var(--bevel);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
-    main { flex: 1; overflow-y: auto; padding: 4px 16px 20px; }
+    main { flex: 1; overflow-y: auto; padding: 2px 18px 22px; }
     main::-webkit-scrollbar { width: 4px; background: transparent; }
     main::-webkit-scrollbar-track { background: transparent; }
     main::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
-    main::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 4px; }
-    main::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.24); }
+    main::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 4px; }
+    main::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.28); }
 
     .pane { display: none; }
     .pane.active { display: block; }
     section + section { margin-top: 16px; }
-    h2 { margin: 0 0 7px 4px; font-size: 11.5px; font-weight: 600; color: var(--dim); }
-    .card { background: var(--card); border-radius: 13px; overflow: hidden; border: 1px solid var(--line); }
-    .row { display: flex; align-items: center; gap: 12px; padding: 11px 14px; min-height: 46px; }
-    .row.compact { min-height: 36px; padding: 11px 14px 7px; }
+    h2 {
+      margin: 0 0 8px 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--dim);
+      letter-spacing: 0.01em;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      min-height: 48px;
+    }
+    .row.compact { min-height: 36px; padding: 13px 16px 8px; }
     .row + .row { border-top: 1px solid var(--line); }
     .txt { flex: 1; min-width: 0; }
-    .t { font-size: 13.5px; font-weight: 500; color: var(--fg); }
-    .d { font-size: 11.5px; line-height: 15px; color: var(--dim); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .t { font-size: 13.5px; font-weight: 600; color: var(--fg); letter-spacing: -0.005em; }
+    .d { font-size: 11.5px; line-height: 15.5px; color: var(--dim); margin-top: 2px; font-variant-numeric: tabular-nums; }
     .d.err { color: var(--warn); }
 
-    /* === LIVE INTERACTIVE PREVIEW STAGE === */
+    /* === LIVE OLED PREVIEW STAGE === */
     .preview-stage {
       position: relative;
-      height: 118px;
-      border-radius: 13px;
-      border: 1px solid var(--line-strong);
+      height: 114px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
       background:
-        radial-gradient(360px 120px at 75% 110%, rgba(240, 154, 54, 0.14), transparent 62%),
-        linear-gradient(180deg, #13141a 0%, #191b22 100%);
+        radial-gradient(280px 100px at 50% 0%, color-mix(in srgb, var(--stage-accent, #0a84ff) 16%, transparent), transparent 72%),
+        linear-gradient(180deg, #111114 0%, #17171c 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      padding-top: 14px;
+      padding-top: 16px;
       margin-bottom: 14px;
       overflow: hidden;
       transition: background 240ms var(--ease);
     }
     .preview-stage.light {
-      background: linear-gradient(180deg, #e5e5e8 0%, #d5d6dc 100%);
+      background: linear-gradient(180deg, #e8e9ee 0%, #d9dbe2 100%);
     }
     .pv-island {
       position: relative;
-      height: 32px;
-      width: 196px;
-      border-radius: 16px;
-      background: #0c0c0e;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 0 0 1px rgba(255, 255, 255, 0.14), 0 10px 26px rgba(0, 0, 0, 0.45);
+      height: 34px;
+      width: 212px;
+      border-radius: 17px;
+      background: #000000;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 12px 28px rgba(0, 0, 0, 0.55);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 12px 0 6px;
+      padding: 0 13px 0 6px;
       cursor: pointer;
       overflow: hidden;
       transform-origin: 50% 0%;
     }
-    .pv-island[data-bg="oled"] { background: #000000; }
-    .pv-island[data-bg="glass"] { background: rgba(16, 16, 20, 0.78); backdrop-filter: blur(18px); }
+    .pv-island[data-bg="graphite"] { background: #141416; }
+    .pv-island[data-bg="glass"] { background: rgba(12, 12, 16, 0.72); backdrop-filter: blur(22px) saturate(160%); }
     .pv-island[data-bg="aluminum"] {
-      background: #f1f1f3;
-      color: #141418;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 0 0 1px rgba(18, 18, 22, 0.16), 0 8px 20px rgba(15, 15, 20, 0.16);
+      background: rgba(246, 246, 249, 0.96);
+      color: #121216;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(18, 18, 22, 0.12), 0 10px 24px rgba(15, 15, 20, 0.16);
     }
-    .pv-island[data-bd="none"] { box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35); }
+    .pv-island[data-bd="none"] { box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45); }
     .pv-island[data-bd="glow"] {
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 0 0 1px color-mix(in srgb, var(--pv-accent, #f09a36) 55%, rgba(255, 255, 255, 0.14)), 0 4px 16px -3px color-mix(in srgb, var(--pv-accent, #f09a36) 35%, transparent);
+      box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--pv-accent, #bf5af2) 48%, rgba(255, 255, 255, 0.18)),
+        0 4px 20px -2px color-mix(in srgb, var(--pv-accent, #bf5af2) 44%, transparent),
+        0 10px 28px rgba(0, 0, 0, 0.55);
     }
-    .pv-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .pv-art { width: 20px; height: 20px; border-radius: 5px; background: linear-gradient(135deg, var(--pv-accent, #f09a36), #25252d); flex: none; }
-    .pv-title { font-size: 11.5px; font-weight: 500; white-space: nowrap; }
-    .pv-eq { display: flex; align-items: flex-end; gap: 2px; height: 11px; }
-    .pv-eq i { width: 2.5px; border-radius: 1.5px; background: var(--pv-accent, #f09a36); display: block; }
+    .pv-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .pv-art {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, var(--pv-accent, #bf5af2), #1d1d24);
+      flex: none;
+    }
+    .pv-title { font-size: 12px; font-weight: 500; white-space: nowrap; }
+    .pv-eq { display: flex; align-items: flex-end; gap: 2px; height: 12px; }
+    .pv-eq i { width: 2.5px; border-radius: 99px; background: var(--pv-accent, #bf5af2); display: block; }
     .pv-eq i:nth-child(1) { height: 5px; }
-    .pv-eq i:nth-child(2) { height: 11px; }
+    .pv-eq i:nth-child(2) { height: 12px; }
     .pv-eq i:nth-child(3) { height: 7px; }
-    .pv-eq i:nth-child(4) { height: 9px; }
+    .pv-eq i:nth-child(4) { height: 10px; }
+    .pv-eq i:nth-child(5) { height: 6px; }
     .pv-hint {
       position: absolute;
-      bottom: 8px;
+      bottom: 9px;
       font-size: 11px;
       color: var(--dim);
       pointer-events: none;
     }
-    .preview-stage.light .pv-hint { color: rgba(20, 20, 24, 0.55); }
+    .preview-stage.light .pv-hint { color: rgba(20, 20, 24, 0.56); }
 
-    /* Quick Profile Cards */
+    /* Quick Profile Pills */
     .profiles {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      padding: 4px 14px 14px;
+      padding: 4px 16px 14px;
     }
     .prof-btn {
       height: 36px;
-      border-radius: 9px;
-      border: 1px solid var(--line-strong);
-      background: var(--raised);
-      box-shadow: inset 0 1px 0 var(--bevel);
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.06);
       color: var(--fg);
       font-size: 12.5px;
       font-weight: 500;
       cursor: pointer;
-      transition: background-color 140ms var(--ease), border-color 140ms var(--ease), transform 110ms var(--ease);
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease), transform 110ms var(--ease);
     }
-    .prof-btn:hover { background: #292932; border-color: rgba(255, 255, 255, 0.22); }
+    .prof-btn:hover { background: rgba(255, 255, 255, 0.11); }
     .prof-btn:active { transform: scale(0.97); }
-    .prof-btn.done { border-color: var(--on); color: var(--on); }
+    .prof-btn.done { border-color: rgba(10, 132, 255, 0.6); color: #5ac8fa; background: rgba(10, 132, 255, 0.16); }
 
-    .sw { position: relative; flex: none; width: 38px; height: 22px; }
+    /* Authentic iOS Toggle Switch */
+    .sw { position: relative; flex: none; width: 42px; height: 24px; }
     .sw input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
-    .sw span { position: absolute; inset: 0; border-radius: 11px; background: var(--off); border: 1px solid var(--line); transition: background-color 180ms var(--ease), border-color 180ms var(--ease); }
+    .sw span {
+      position: absolute;
+      inset: 0;
+      border-radius: 99px;
+      background: var(--off);
+      transition: background-color 200ms var(--ease);
+    }
     .sw span::after {
       content: "";
       position: absolute;
       top: 2px;
       left: 2px;
-      width: 16px;
-      height: 16px;
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
-      background: var(--fg);
-      transition: transform 200ms var(--ease);
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      transition: transform 220ms var(--ease);
     }
-    .sw input:checked + span { background: var(--on); border-color: transparent; }
-    .sw input:checked + span::after { transform: translateX(16px); }
+    .sw input:checked + span { background: var(--on); }
+    .sw input:checked + span::after { transform: translateX(18px); }
 
-    .seg { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); padding: 3px; border-radius: 9px; background: var(--surface); border: 1px solid var(--line); margin: 0 14px 12px; }
+    /* Segmented Controls (v0.7.4 plush pills) */
+    .seg {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 3px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.055);
+      margin: 0 16px 14px;
+    }
     .seg.two { grid-template-columns: repeat(2, 1fr); }
     .seg.four { grid-template-columns: repeat(4, 1fr); }
     .seg.five { grid-template-columns: repeat(5, 1fr); }
-    .seg .pill { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 3); border-radius: 6px; background: var(--raised); border: 1px solid var(--line-strong); box-shadow: inset 0 1px 0 var(--bevel); transition: transform 200ms var(--ease); }
+    .seg .pill {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      width: calc((100% - 6px) / 3);
+      border-radius: 8px;
+      background: var(--pill);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+      transition: transform 220ms var(--ease);
+    }
     .seg.two .pill { width: calc((100% - 6px) / 2); }
     .seg.four .pill { width: calc((100% - 6px) / 4); }
     .seg.five .pill { width: calc((100% - 6px) / 5); }
-    .seg button { position: relative; height: 26px; border: none; background: transparent; font-size: 11.5px; color: var(--dim); cursor: pointer; transition: color 140ms var(--ease); padding: 0 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
-    .seg button:hover { color: var(--fg-secondary); }
-    .seg button[aria-pressed="true"] { color: var(--fg); font-weight: 500; }
-
-    .swatches { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 14px 14px; }
-    .swatch {
-      width: 28px;
+    .seg button {
+      position: relative;
       height: 28px;
+      border: none;
+      background: transparent;
+      font-size: 12px;
+      color: var(--dim);
+      cursor: pointer;
+      transition: color 140ms var(--ease);
+      padding: 0 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
+    }
+    .seg button:hover { color: var(--fg-secondary); }
+    .seg button[aria-pressed="true"] { color: var(--fg); font-weight: 600; }
+
+    /* Classic v0.7.4 8-Swatch Palette */
+    .swatches {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 16px 15px;
+    }
+    .swatch {
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
-      border: 1px solid var(--line-strong);
+      border: none;
       padding: 0;
       cursor: pointer;
-      transition: transform 140ms var(--ease), box-shadow 140ms var(--ease);
+      transition: transform 160ms var(--ease), box-shadow 160ms var(--ease);
     }
-    .swatch:hover { transform: scale(1.08); }
+    .swatch:hover { transform: scale(1.1); }
     .swatch[aria-pressed="true"] {
-      border-color: transparent;
-      box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--fg);
+      box-shadow: 0 0 0 2.5px var(--card), 0 0 0 4.5px var(--fg);
     }
-    .swatch.auto { background: conic-gradient(from 45deg, #f09a36, #45c486, #4c82f7, #d96b43, #f09a36); }
-    .swatch[data-accent="#f09a36"] { background: #f09a36; }
-    .swatch[data-accent="#8c98a8"] { background: #8c98a8; }
-    .swatch[data-accent="#45c486"] { background: #45c486; }
-    .swatch[data-accent="#4c82f7"] { background: #4c82f7; }
-    .swatch[data-accent="#d96b43"] { background: #d96b43; }
-    .swatch[data-accent="#f2f2f4"] { background: #f2f2f4; }
+    .swatch.auto { background: conic-gradient(from 0deg, #ff375f, #ff9f0a, #30d158, #5ac8fa, #0a84ff, #bf5af2, #ff375f); }
+    .swatch[data-accent="#0a84ff"] { background: #0a84ff; }
+    .swatch[data-accent="#5ac8fa"] { background: #5ac8fa; }
+    .swatch[data-accent="#bf5af2"] { background: #bf5af2; }
+    .swatch[data-accent="#ff375f"] { background: #ff375f; }
+    .swatch[data-accent="#ff9f0a"] { background: #ff9f0a; }
+    .swatch[data-accent="#30d158"] { background: #30d158; }
+    .swatch[data-accent="#f5f5f7"] { background: #f5f5f7; }
 
     .kbtn {
       flex: none;
-      height: 27px;
-      padding: 0 10px;
+      height: 28px;
+      padding: 0 11px;
       border: 1px solid var(--line-strong);
-      border-radius: 6px;
-      background: var(--raised);
-      box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
       color: var(--fg);
       font-family: var(--font-mono);
       font-size: 11.5px;
@@ -254,45 +377,44 @@
       cursor: pointer;
       transition: background-color 140ms var(--ease), border-color 140ms var(--ease), transform 110ms var(--ease);
     }
-    .kbtn:hover { background: #2a2a32; }
+    .kbtn:hover { background: rgba(255, 255, 255, 0.12); }
     .kbtn:active { transform: scale(0.97); }
-    .kbtn.rec { border-color: var(--on); color: var(--on); background: rgba(240, 154, 54, 0.12); }
-    .kbtn.err { border-color: var(--danger); color: var(--danger); background: rgba(229, 77, 77, 0.12); }
+    .kbtn.rec { border-color: var(--on); color: #5ac8fa; background: rgba(10, 132, 255, 0.15); }
+    .kbtn.err { border-color: var(--danger); color: var(--danger); background: rgba(255, 69, 58, 0.15); }
 
     .actbtn {
       flex: none;
       height: 30px;
-      padding: 0 12px;
-      border: 1px solid var(--line-strong);
-      border-radius: 8px;
-      background: var(--raised);
+      padding: 0 13px;
+      border: none;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.10);
       color: var(--fg);
       font-size: 12.5px;
       font-weight: 500;
       cursor: pointer;
       transition: background-color 140ms var(--ease), transform 110ms var(--ease);
     }
-    .actbtn:hover { background: #2a2a32; }
+    .actbtn:hover { background: rgba(255, 255, 255, 0.16); }
     .actbtn:active { transform: scale(0.97); }
-    .actbtn.accent { border-color: transparent; background: var(--fg); color: #0c0c0e; }
-    .actbtn.danger:hover { border-color: rgba(229, 77, 77, 0.36); color: var(--danger); background: rgba(229, 77, 77, 0.14); }
+    .actbtn.accent { background: var(--on); color: #fff; }
+    .actbtn.danger:hover { color: var(--danger); background: rgba(255, 69, 58, 0.18); }
 
     /* Diagnostics Grid */
     .diag-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      padding: 10px 12px 12px;
+      gap: 7px;
+      padding: 12px 14px;
     }
     .diag-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 7px 9px;
-      border-radius: 8px;
-      background: var(--surface);
-      border: 1px solid var(--line);
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
       font-size: 11.5px;
       color: var(--fg-secondary);
     }
@@ -303,16 +425,25 @@
       background: var(--off);
       flex: none;
     }
-    .diag-dot.ok { background: var(--green); box-shadow: 0 0 6px rgba(69, 196, 134, 0.5); }
+    .diag-dot.ok { background: var(--green); box-shadow: 0 0 7px rgba(48, 209, 88, 0.6); }
 
-    footer { flex: none; padding: 10px 16px; font-size: 11.5px; color: var(--dim); display: flex; justify-content: space-between; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+    footer {
+      flex: none;
+      padding: 11px 18px;
+      font-size: 11.5px;
+      color: var(--dim);
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid var(--line);
+      font-variant-numeric: tabular-nums;
+    }
   </style>
 </head>
 <body>
   <header data-tauri-drag-region>
     <span class="logo" data-tauri-drag-region></span>
     <h1 data-tauri-drag-region>Dynamic Island</h1>
-    <span class="ver-pill" id="verTop">v1.0.0</span>
+    <span class="ver-pill" id="verTop">v1.1.0</span>
     <button class="close" id="close" type="button" aria-label="Закрыть">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
     </button>
@@ -328,61 +459,47 @@
   <main>
     <!-- ВКЛАДКА 1: ОФОРМЛЕНИЕ -->
     <div class="pane active" data-pane="look">
-      <!-- Интерактивное Live-превью пружины и материала -->
       <div class="preview-stage" id="previewStage">
-        <div class="pv-island" id="pvIsland" data-bg="graphite" data-bd="subtle">
+        <div class="pv-island" id="pvIsland" data-bg="oled" data-bd="glow">
           <div class="pv-left">
             <span class="pv-art"></span>
             <span class="pv-title">Midnight City</span>
           </div>
-          <span class="pv-eq"><i></i><i></i><i></i><i></i></span>
+          <span class="pv-eq"><i></i><i></i><i></i><i></i><i></i></span>
         </div>
         <span class="pv-hint" data-i18n="s_preview_hint">Клик по превью проверяет физику пружины</span>
       </div>
 
       <section>
-        <h2 data-i18n="s_profiles">Быстрые профили</h2>
         <div class="card">
           <div class="row compact">
-            <div class="txt"><div class="d" data-i18n="s_profiles_d">Готовые комбинации внешнего вида и поведения в 1 клик</div></div>
+            <div class="txt"><div class="t" data-i18n="s_accent">Акцентный цвет</div><div class="d" data-i18n="s_accent_d">Автоподбор под обложку трека или свой фирменный оттенок</div></div>
           </div>
-          <div class="profiles">
-            <button type="button" class="prof-btn" data-profile="studio" data-i18n="prof_studio">Студия</button>
-            <button type="button" class="prof-btn" data-profile="minimal" data-i18n="prof_minimal">Минималист</button>
-            <button type="button" class="prof-btn" data-profile="gamer" data-i18n="prof_gamer">Игровой</button>
+          <div class="swatches" id="accentSwatches" role="group">
+            <button type="button" class="swatch auto" data-accent="auto" title="Auto"></button>
+            <button type="button" class="swatch" data-accent="#0a84ff" title="Blue"></button>
+            <button type="button" class="swatch" data-accent="#5ac8fa" title="Sky"></button>
+            <button type="button" class="swatch" data-accent="#bf5af2" title="Purple"></button>
+            <button type="button" class="swatch" data-accent="#ff375f" title="Pink"></button>
+            <button type="button" class="swatch" data-accent="#ff9f0a" title="Amber"></button>
+            <button type="button" class="swatch" data-accent="#30d158" title="Green"></button>
+            <button type="button" class="swatch" data-accent="#f5f5f7" title="White"></button>
           </div>
-        </div>
-      </section>
 
-      <section>
-        <div class="card">
           <div class="row compact">
-            <div class="txt"><div class="t" data-i18n="s_backdrop">Материал корпуса</div></div>
+            <div class="txt"><div class="t" data-i18n="s_backdrop">Материал фона</div></div>
           </div>
-          <div class="seg five" data-seg="backdrop" data-default="graphite" role="group">
+          <div class="seg five" data-seg="backdrop" data-default="oled" role="group">
             <span class="pill"></span>
-            <button type="button" data-v="graphite" data-i18n="s_bg_graphite">Графит</button>
             <button type="button" data-v="oled" data-i18n="s_bg_oled">OLED</button>
+            <button type="button" data-v="graphite" data-i18n="s_bg_graphite">Графит</button>
             <button type="button" data-v="aluminum" data-i18n="s_bg_aluminum">Алюминий</button>
             <button type="button" data-v="auto" data-i18n="s_bg_auto">Авто</button>
             <button type="button" data-v="glass" data-i18n="s_bg_glass">Стекло</button>
           </div>
 
-          <div class="row compact">
-            <div class="txt"><div class="t" data-i18n="s_accent">Акцентный цвет</div><div class="d" data-i18n="s_accent_d">Автоподбор под обложку или аппаратный оттенок</div></div>
-          </div>
-          <div class="swatches" id="accentSwatches" role="group">
-            <button type="button" class="swatch auto" data-accent="auto" title="Auto"></button>
-            <button type="button" class="swatch" data-accent="#f09a36" title="Amber"></button>
-            <button type="button" class="swatch" data-accent="#8c98a8" title="Titanium"></button>
-            <button type="button" class="swatch" data-accent="#45c486" title="Sage"></button>
-            <button type="button" class="swatch" data-accent="#4c82f7" title="Cobalt"></button>
-            <button type="button" class="swatch" data-accent="#d96b43" title="Terracotta"></button>
-            <button type="button" class="swatch" data-accent="#f2f2f4" title="Monochrome"></button>
-          </div>
-
           <div class="row compact"><div class="txt"><div class="t" data-i18n="s_border">Стиль обводки</div></div></div>
-          <div class="seg" data-seg="border_style" data-default="subtle" role="group">
+          <div class="seg" data-seg="border_style" data-default="glow" role="group">
             <span class="pill"></span>
             <button type="button" data-v="subtle" data-i18n="s_border_subtle">Тонкая</button>
             <button type="button" data-v="glow" data-i18n="s_border_glow">Свечение</button>
@@ -409,8 +526,22 @@
       </section>
 
       <section>
+        <h2 data-i18n="s_profiles">Быстрые профили</h2>
         <div class="card">
-          <div class="row compact"><div class="txt"><div class="t" data-i18n="s_idle">Вид в свёрнутом покое</div><div class="d" data-i18n="s_idle_d">Что показывать без музыки и таймера</div></div></div>
+          <div class="row compact">
+            <div class="txt"><div class="d" data-i18n="s_profiles_d">Готовые комбинации внешнего вида и поведения в 1 клик</div></div>
+          </div>
+          <div class="profiles">
+            <button type="button" class="prof-btn" data-profile="studio" data-i18n="prof_studio">Студия</button>
+            <button type="button" class="prof-btn" data-profile="minimal" data-i18n="prof_minimal">Минималист</button>
+            <button type="button" class="prof-btn" data-profile="gamer" data-i18n="prof_gamer">Игровой</button>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="card">
+          <div class="row compact"><div class="txt"><div class="t" data-i18n="s_idle">Вид в свёрнутом покое</div><div class="d" data-i18n="s_idle_d">Что показывать, когда нет активной музыки и таймера</div></div></div>
           <div class="seg" data-seg="idle_style" data-default="pill" role="group">
             <span class="pill"></span>
             <button type="button" data-v="pill" data-i18n="s_idle_pill">Пилюля</button>
@@ -498,10 +629,10 @@
         <div class="card">
           <label class="row"><div class="txt"><div class="t" data-i18n="s_devices">Наушники и колонки</div><div class="d" data-i18n="s_devices_d">Название и заряд при подключении</div></div><span class="sw"><input type="checkbox" data-key="devices"><span></span></span></label>
           <label class="row"><div class="txt"><div class="t" data-i18n="s_clipboard">Скопированное</div><div class="d" data-i18n="s_clipboard_d">Пароли из менеджеров игнорируются</div></div><span class="sw"><input type="checkbox" data-key="clipboard"><span></span></span></label>
-          <label class="row"><div class="txt"><div class="t" data-i18n="s_privacy">Микрофон и камера</div><div class="d" data-i18n="s_privacy_d">Индикаторные LED при использовании</div></div><span class="sw"><input type="checkbox" data-key="privacy"><span></span></span></label>
-          <label class="row"><div class="txt"><div class="t" data-i18n="s_keyboard">Раскладка и Caps Lock</div><div class="d" data-i18n="s_keyboard_d">Физический кейкап при смене языка</div></div><span class="sw"><input type="checkbox" data-key="keyboard"><span></span></span></label>
+          <label class="row"><div class="txt"><div class="t" data-i18n="s_privacy">Микрофон и камера</div><div class="d" data-i18n="s_privacy_d">Индикаторные точки при использовании</div></div><span class="sw"><input type="checkbox" data-key="privacy"><span></span></span></label>
+          <label class="row"><div class="txt"><div class="t" data-i18n="s_keyboard">Раскладка и Caps Lock</div><div class="d" data-i18n="s_keyboard_d">Краткая подсказка при смене языка</div></div><span class="sw"><input type="checkbox" data-key="keyboard"><span></span></span></label>
           <label class="row"><div class="txt"><div class="t" data-i18n="s_hide_paused">Сворачивать долгую паузу</div><div class="d" data-i18n="s_hide_paused_d">Прятать обложку после 3 минут паузы</div></div><span class="sw"><input type="checkbox" data-key="hide_paused"><span></span></span></label>
-          <label class="row"><div class="txt"><div class="t" data-i18n="s_sysload">Загрузка системы</div><div class="d" data-i18n="s_sysload_d">LED-шкалы ЦП, ОЗУ и скорости сети</div></div><span class="sw"><input type="checkbox" data-key="sysload"><span></span></span></label>
+          <label class="row"><div class="txt"><div class="t" data-i18n="s_sysload">Загрузка системы</div><div class="d" data-i18n="s_sysload_d">ЦП, ОЗУ и скорость сети на главном экране</div></div><span class="sw"><input type="checkbox" data-key="sysload"><span></span></span></label>
         </div>
       </section>
 

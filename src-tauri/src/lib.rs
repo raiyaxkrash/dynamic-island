@@ -431,13 +431,13 @@ fn apply_profile(app: AppHandle, profile: String) -> Value {
                 s.edge_push = true;
             }
             _ => {
-                // "studio" — полный Split-Deck Anodized Instrument
+                // "studio" — классический живой остров на OLED
                 s.capsule_only = false;
                 s.capsule_size = "normal".to_string();
                 s.over_maximized = "sliver".to_string();
                 s.expand_mode = "hover".to_string();
-                s.backdrop = "graphite".to_string();
-                s.border_style = "subtle".to_string();
+                s.backdrop = "oled".to_string();
+                s.border_style = "glow".to_string();
                 s.dnd = false;
                 s.sysload = true;
                 s.clipboard = true;
@@ -634,8 +634,8 @@ fn set_setting(app: AppHandle, key: String, value: Value) -> Value {
                 if !matches!(updated.border_style.as_str(), "subtle" | "glow" | "none") {
                     updated.border_style = "subtle".to_string();
                 }
-                if !matches!(updated.backdrop.as_str(), "graphite" | "oled" | "aluminum" | "auto" | "glass") {
-                    updated.backdrop = "graphite".to_string();
+                if !matches!(updated.backdrop.as_str(), "oled" | "graphite" | "aluminum" | "auto" | "glass") {
+                    updated.backdrop = "oled".to_string();
                 }
                 if !matches!(updated.timer_end_action.as_str(), "sound" | "silent" | "sleep") {
                     updated.timer_end_action = "sound".to_string();

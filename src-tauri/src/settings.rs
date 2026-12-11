@@ -138,7 +138,7 @@ impl Default for Settings {
             quiet_pomo: false,
             dnd: false,
             accent_color: "auto".to_string(),
-            backdrop: "graphite".to_string(),
+            backdrop: "oled".to_string(),
             ui_scale: 100,
             idle_style: "pill".to_string(),
             expand_mode: "hover".to_string(),

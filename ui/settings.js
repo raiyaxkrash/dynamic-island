@@ -1,23 +1,23 @@
-// Логика студии настроек Dynamic Island v1.0 (Live-превью пружины, профили и диагностика).
+// Логика студии настроек Dynamic Island v1.1 (Live OLED-превью пружины, профили и диагностика).
 (() => {
   const tauri = window.__TAURI__;
   const demoState = {
-    accent_color: 'auto', backdrop: 'graphite', border_style: 'subtle', ui_scale: 100,
+    accent_color: 'auto', backdrop: 'oled', border_style: 'glow', ui_scale: 100,
     idle_style: 'pill', expand_mode: 'hover', over_maximized: 'sliver', edge_push: false,
     dwell_ms: 450, spring_preset: 'normal', monitor_mode: 'primary', align: 'center',
     top_margin: 6, clock_24h: true, clock_seconds: false, animations: true, hotkeys: true,
     hotkey_toggle: 'Ctrl+Alt+I', hotkey_timer: 'Ctrl+Alt+T', hotkey_capsule: 'Ctrl+Alt+M', hotkey_mic: 'Ctrl+Alt+N',
     devices: true, clipboard: true, privacy: true, keyboard: true, hide_paused: true, sysload: true,
     pomo_work_min: 25, pomo_break_min: 5, timer_end_action: 'sound', quiet_pomo: false, dnd: false,
-    capsule_only: false, capsule_size: 'normal', lang: 'ru', version: '1.0.0',
+    capsule_only: false, capsule_size: 'normal', lang: 'ru', version: '1.1.0',
     pomodoros_today: 3, pomodoros_week: 15, pomodoros_streak: 4, system_light: false,
   };
   const invoke = tauri ? tauri.core.invoke : async (cmd, args) => {
     if (cmd === 'set_setting') { demoState[args.key] = args.value; return demoState; }
     if (cmd === 'apply_profile') {
-      if (args.profile === 'minimal') Object.assign(demoState, { backdrop: 'oled', capsule_only: true, edge_push: true });
+      if (args.profile === 'minimal') Object.assign(demoState, { backdrop: 'oled', border_style: 'subtle', capsule_only: true, edge_push: true });
       else if (args.profile === 'gamer') Object.assign(demoState, { backdrop: 'oled', border_style: 'none', over_maximized: 'hide', dnd: true });
-      else Object.assign(demoState, { backdrop: 'graphite', border_style: 'subtle', capsule_only: false, dnd: false });
+      else Object.assign(demoState, { backdrop: 'oled', border_style: 'glow', capsule_only: false, dnd: false });
       return demoState;
     }
     if (cmd === 'get_diagnostics') return { gsmtc: true, wasapi: true, brightness: true, bluetooth: true, kova_ipc: true, hotkeys_ok: true };
@@ -50,7 +50,7 @@
 
   // ---------- интерактивное превью пружины ----------
   let pvExpanded = false;
-  const pvS = { w: SPRING.create(196), h: SPRING.create(32), r: SPRING.create(16) };
+  const pvS = { w: SPRING.create(212), h: SPRING.create(34), r: SPRING.create(17) };
   let pvRaf = 0;
   let pvLast = 0;
   function paintPreview() {
@@ -77,21 +77,22 @@
     if (!pvRaf) { pvLast = performance.now(); pvRaf = requestAnimationFrame(stepPreview); }
   }
   function syncPreviewLook() {
-    const bg = cur.backdrop === 'auto' ? (cur.system_light ? 'aluminum' : 'graphite') : (cur.backdrop || 'graphite');
+    const bg = cur.backdrop === 'auto' ? (cur.system_light ? 'aluminum' : 'oled') : (cur.backdrop || 'oled');
     pvIsland.dataset.bg = bg;
-    pvIsland.dataset.bd = cur.border_style || 'subtle';
+    pvIsland.dataset.bd = cur.border_style || 'glow';
     pvStage.classList.toggle('light', bg === 'aluminum');
-    const acc = cur.accent_color && cur.accent_color !== 'auto' ? cur.accent_color : '#f09a36';
+    const acc = cur.accent_color && cur.accent_color !== 'auto' ? cur.accent_color : '#bf5af2';
     pvIsland.style.setProperty('--pv-accent', acc);
+    pvStage.style.setProperty('--stage-accent', acc);
     SPRING.applyPreset(pvS, ['w', 'h', 'r'], cur.spring_preset || 'normal');
     paintPreview();
   }
   if (pvIsland) {
     pvIsland.addEventListener('click', () => {
       pvExpanded = !pvExpanded;
-      pvS.w.t = pvExpanded ? 316 : 196;
-      pvS.h.t = pvExpanded ? 66 : 32;
-      pvS.r.t = pvExpanded ? 20 : 16;
+      pvS.w.t = pvExpanded ? 324 : 212;
+      pvS.h.t = pvExpanded ? 66 : 34;
+      pvS.r.t = pvExpanded ? 24 : 17;
       animPreview();
     });
   }
@@ -159,8 +160,8 @@
       b.classList.toggle('err', !ok && !!s.hotkeys);
       b.title = !ok && !!s.hotkeys ? T('s_hk_busy') : '';
     }
-    document.getElementById('ver').textContent = T('s_ver', { v: s.version || '1.0.0' });
-    document.getElementById('verTop').textContent = `v${s.version || '1.0.0'}`;
+    document.getElementById('ver').textContent = T('s_ver', { v: s.version || '1.1.0' });
+    document.getElementById('verTop').textContent = `v${s.version || '1.1.0'}`;
     document.getElementById('pomoStats').textContent = T('s_pomo_fmt', {
       t: s.pomodoros_today || 0,
       w: s.pomodoros_week || 0,
@@ -190,9 +191,9 @@
       fill(await invoke('set_setting', { key, value }));
       if (key === 'spring_preset') {
         pvExpanded = !pvExpanded;
-        pvS.w.t = pvExpanded ? 316 : 196;
-        pvS.h.t = pvExpanded ? 66 : 32;
-        pvS.r.t = pvExpanded ? 20 : 16;
+        pvS.w.t = pvExpanded ? 324 : 212;
+        pvS.h.t = pvExpanded ? 66 : 34;
+        pvS.r.t = pvExpanded ? 24 : 17;
         animPreview();
       }
     } catch { /* ignore */ }

@@ -416,7 +416,7 @@
       s_backdrop: 'Surface material',
       s_bg_oled: 'OLED',
       s_bg_graphite: 'Graphite',
-      s_bg_glass: 'Frosted Glass',
+      s_bg_glass: 'Glass',
       s_scale: 'Island scale',
       s_idle: 'Idle appearance',
       s_idle_d: 'How the island looks when no media or timer is active',
