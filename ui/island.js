@@ -965,6 +965,20 @@
     }
   }
 
+  function showTextQr(text) {
+    const clean = (text || '').trim();
+    if (!clean) return;
+    const svg = QR ? QR.toSvg(clean.slice(0, 130)) : '';
+    if (!svg) return;
+    st.qrActive = true;
+    $('pocketCols').hidden = true;
+    $('qrOverlay').hidden = false;
+    $('qrFileName').textContent = clean.length > 36 ? clean.slice(0, 36) + '…' : clean;
+    $('qrHintText').textContent = T('qr_text_hint');
+    $('qrUrlText').textContent = clean;
+    $('qrSvgWrap').innerHTML = svg;
+  }
+
   async function startQrShare(path) {
     try {
       const info = tauri
@@ -975,6 +989,7 @@
       $('pocketCols').hidden = true;
       $('qrOverlay').hidden = false;
       $('qrFileName').textContent = info.name;
+      $('qrHintText').textContent = T('qr_hint');
       $('qrUrlText').textContent = info.url;
       $('qrSvgWrap').innerHTML = QR ? QR.toSvg(info.url) : '';
     } catch {
@@ -1044,7 +1059,18 @@
         name.textContent = txt.replace(/\s+/g, ' ').trim();
         const chk = document.createElement('span');
         chk.className = 'adev-chk';
-        btn.append(name, chk, pinBtn);
+        btn.append(name, chk);
+        if (txt.trim().length > 0 && txt.trim().length <= 130) {
+          const cqr = document.createElement('button');
+          cqr.type = 'button';
+          cqr.className = 'shelf-qr';
+          cqr.dataset.a = 'clip-qr';
+          cqr.dataset.idx = String(i);
+          cqr.title = T('clip_qr_tip');
+          cqr.textContent = 'QR';
+          btn.appendChild(cqr);
+        }
+        btn.appendChild(pinBtn);
       }
       list.appendChild(btn);
     });
@@ -1345,11 +1371,16 @@
         .catch(() => { b.textContent = T('shelf_zip'); });
     }
     else if (a === 'shelf-qr') startQrShare(b.dataset.path);
+    else if (a === 'clip-qr') {
+      e.stopPropagation();
+      const item = st.clips[+b.dataset.idx];
+      if (item) showTextQr(typeof item === 'string' ? item : item.text);
+    }
     else if (a === 'qr-stop') stopQrShare();
     else if (a === 'clips-clear') invoke('clips_clear').catch(() => {});
     else if (a === 'clip-pin') { e.stopPropagation(); const id = +b.dataset.id; if (id) invoke('clip_pin', { id }).catch(() => {}); }
     else if (a === 'clip-pick') {
-      if (e.target.closest('.clip-pin')) return;
+      if (e.target.closest('.clip-pin, .shelf-qr')) return;
       const item = st.clips[+b.dataset.idx];
       if (item) {
         const payload = typeof item === 'string' ? { text: item } : { id: item.id, text: item.kind === 'text' ? item.text : null };

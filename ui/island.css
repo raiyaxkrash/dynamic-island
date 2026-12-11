@@ -867,18 +867,32 @@ body.cam-on .pd.cam { display: block; background: var(--green); box-shadow: 0 0 
 .shelf-badge.b-zip { background: var(--red-soft); color: var(--red); }
 .shelf-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.shelf-qr, .shelf-x {
+.shelf-qr {
+  border: 1px solid color-mix(in srgb, var(--amber) 32%, transparent);
+  background: var(--amber-soft);
+  color: var(--amber);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 4px;
+  cursor: pointer;
+  flex: none;
+  transition: background-color 130ms var(--ease), transform 110ms var(--ease);
+}
+.shelf-qr:hover { background: color-mix(in srgb, var(--amber) 24%, transparent); }
+.shelf-qr:active { transform: scale(0.94); }
+.shelf-x {
   border: none;
   background: transparent;
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 10px;
   padding: 1px 3px;
   border-radius: 4px;
   cursor: pointer;
   flex: none;
 }
-.shelf-qr:hover { background: var(--amber-soft); color: var(--amber); }
 .shelf-x:hover { background: var(--red-soft); color: var(--red); }
 
 .clip-thumb { width: 20px; height: 14px; border-radius: 3px; object-fit: cover; border: 1px solid var(--hairline-strong); flex: none; }

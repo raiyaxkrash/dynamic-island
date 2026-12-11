@@ -26,7 +26,7 @@
   <a href="#architecture">Архитектура</a>
 </p>
 
-<a href="https://github.com/raiyaxkrash/dynamic-island/releases/latest"><img src="https://img.shields.io/badge/⬇_Скачать_релиз-v1.0.0_x64-F09A36?style=for-the-badge&logoColor=black" alt="Скачать установщик"></a>&nbsp;&nbsp;<a href="https://github.com/raiyaxkrash/kova"><img src="https://img.shields.io/badge/⚡_Установить_через-Kova_Launcher-1F1F24?style=for-the-badge" alt="Kova Launcher"></a>
+<a href="https://github.com/raiyaxkrash/dynamic-island/releases/latest"><img src="https://img.shields.io/badge/⬇_Скачать_релиз-v1.0.1_x64-F09A36?style=for-the-badge&logoColor=black" alt="Скачать установщик"></a>&nbsp;&nbsp;<a href="https://github.com/raiyaxkrash/kova"><img src="https://img.shields.io/badge/⚡_Установить_через-Kova_Launcher-1F1F24?style=for-the-badge" alt="Kova Launcher"></a>
 
 </div>
 
