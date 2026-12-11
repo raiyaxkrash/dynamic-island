@@ -4,27 +4,29 @@
 
 <br>
 
-[![Версия](https://img.shields.io/github/v/release/raiyaxkrash/dynamic-island?style=flat-square&logo=github&label=Релиз&color=7c5cff)](https://github.com/raiyaxkrash/dynamic-island/releases/latest)
-[![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011%20(x64)-0078D4?style=flat-square&logo=windows&logoColor=white)](https://github.com/raiyaxkrash/dynamic-island/releases/latest)
-[![Размер](https://img.shields.io/badge/Установщик-1.26%20МБ-30d158?style=flat-square)](https://github.com/raiyaxkrash/dynamic-island/releases/latest)
-[![Tauri 2](https://img.shields.io/badge/Tauri-2.0-FFC131?style=flat-square&logo=tauri&logoColor=black)](https://tauri.app/)
+<h1>Dynamic Island для Windows</h1>
+<p><b>Аппаратный HUD и 4-вкладочный Split-Deck для Windows 10 / 11 на Rust + Tauri 2</b><br>Медиа, 10-LED телеметрия, тактильные фейдеры звука и яркости, объединённый «Карман» с ZIP и передачей на телефон по Wi-Fi QR, Помодоро и шина экосистемы Kova.</p>
+
+[![Версия](https://img.shields.io/github/v/release/raiyaxkrash/dynamic-island?style=flat-square&logo=github&label=Релиз&color=f09a36)](https://github.com/raiyaxkrash/dynamic-island/releases/latest)
+[![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011%20(x64)-1f1f24?style=flat-square&logo=windows&logoColor=white)](https://github.com/raiyaxkrash/dynamic-island/releases/latest)
+[![Tauri 2](https://img.shields.io/badge/Tauri-2.0-f09a36?style=flat-square&logo=tauri&logoColor=black)](https://tauri.app/)
 [![Rust](https://img.shields.io/badge/Rust-Win32%20%2F%20WinRT-DEA584?style=flat-square&logo=rust&logoColor=black)](https://www.rust-lang.org/)
-[![Лицензия](https://img.shields.io/badge/License-MIT-34c759?style=flat-square)](LICENSE)
+[![Лицензия](https://img.shields.io/badge/License-MIT-45c486?style=flat-square)](LICENSE)
 
 <p align="center">
   <b>🇷🇺 Русский</b> &nbsp;·&nbsp; <a href="README.en.md">🇬🇧 English</a>
 </p>
 
 <p align="center">
-  <a href="#install">Скачать</a> &nbsp;•&nbsp;
   <a href="#showcase">Интерфейс</a> &nbsp;•&nbsp;
-  <a href="#features">Возможности</a> &nbsp;•&nbsp;
+  <a href="#features">Возможности v1.0</a> &nbsp;•&nbsp;
   <a href="#controls">Жесты и клавиши</a> &nbsp;•&nbsp;
-  <a href="#architecture">Архитектура</a> &nbsp;•&nbsp;
-  <a href="#build">Сборка</a>
+  <a href="#kova-ipc">Шина Kova</a> &nbsp;•&nbsp;
+  <a href="#install">Установка</a> &nbsp;•&nbsp;
+  <a href="#architecture">Архитектура</a>
 </p>
 
-<a href="https://github.com/raiyaxkrash/dynamic-island/releases/latest/download/Dynamic-Island-0.7.3-x64-setup.exe"><img src="https://img.shields.io/badge/⬇_Скачать_установщик_(v0.7.3)-x64_.exe-0A84FF?style=for-the-badge" alt="Скачать установщик"></a>&nbsp;&nbsp;<a href="https://github.com/raiyaxkrash/dynamic-island/releases/latest/download/dynamic-island-0.7.3-x64-portable.exe"><img src="https://img.shields.io/badge/📦_Portable_версия-без_установки-2C2C2E?style=for-the-badge" alt="Скачать Portable"></a>
+<a href="https://github.com/raiyaxkrash/dynamic-island/releases/latest"><img src="https://img.shields.io/badge/⬇_Скачать_релиз-v1.0.0_x64-F09A36?style=for-the-badge&logoColor=black" alt="Скачать установщик"></a>&nbsp;&nbsp;<a href="https://github.com/raiyaxkrash/kova"><img src="https://img.shields.io/badge/⚡_Установить_через-Kova_Launcher-1F1F24?style=for-the-badge" alt="Kova Launcher"></a>
 
 </div>
 
@@ -34,19 +36,19 @@
   <tr>
     <td width="25%" valign="top">
       <b>⚡ Событийный Rust-бэкенд</b><br>
-      <sub>Ноль холостых опросов: <code>GSMTC</code>, <code>Core Audio</code>, реестр и питание будят интерфейс только по событию Windows.</sub>
+      <sub>Ноль холостых опросов: <code>GSMTC</code>, <code>WASAPI</code>, <code>DDC/CI</code>, реестр темы/приватности и питание будят интерфейс только по событиям Windows.</sub>
     </td>
     <td width="25%" valign="top">
-      <b>🪶 Невесомый и прозрачный</b><br>
-      <sub>Установщик весит <b>1,26 МБ</b> (без Electron). В покое пропускает клики сквозь себя (<code>WS_EX_TRANSPARENT</code>) и прячется в играх.</sub>
+      <b>🎛️ 4-вкладочный Split-Deck</b><br>
+      <sub><code>Пульт</code>, <code>Звук</code>, <code>Карман</code> и <code>Фокус</code> в 1 клик (или клавиши <code>1–4</code>) с фиксированной высотой — без прыжков и вложенных меню.</sub>
     </td>
     <td width="25%" valign="top">
-      <b>🌊 Пружинная физика 60 FPS</b><br>
-      <sub>Честная затухающая пружина без рывков при смене цели на лету — работает плавно даже если анимации Windows отключены.</sub>
+      <b>🌊 Пружина 60–240 FPS</b><br>
+      <sub>Затухающая пружина с защитой <code>dt</code>, 0% CPU в покое, <code>WS_EX_TRANSPARENT</code> click-through и защитой вкладок браузера.</sub>
     </td>
     <td width="25%" valign="top">
-      <b>🔒 Приватность из коробки</b><br>
-      <sub>История буфера живёт только в ОЗУ и игнорирует менеджеры паролей. Никакой телеметрии и облаков.</sub>
+      <b>🔒 100% локально и приватно</b><br>
+      <sub>RAM-буфер игнорирует менеджеры паролей, QR-шаринг работает только в локальной Wi-Fi сети со случайным токеном. Никаких облаков.</sub>
     </td>
   </tr>
 </table>
@@ -55,60 +57,59 @@
 
 <a id="showcase"></a>
 
-## ✨ Витрина интерфейса
+## Витрина интерфейса v1.0 («Anodized Instrument»)
 
 <table>
   <tr>
     <td width="50%" align="center" valign="top">
-      <img src="assets/screenshots/music.png" alt="Плеер Dynamic Island" width="100%">
+      <img src="assets/screenshots/hub.png" alt="Split-Deck Пульт (Графит)" width="100%">
       <br>
-      <b>🎵 Живой медиаплеер и палитра обложки</b><br>
-      <sub>Адаптивный эквалайзер и мягкое свечение рамки в тон обложке, перемотка и переключение между несколькими плеерами (<code>1/2 ▾</code>).</sub>
+      <b>Пульт · 60/40 Split-Deck (Графит)</b><br>
+      <sub>Живой плеер с оптической полосой акцента и 10-LED телеметрия ЦП/ОЗУ/сети на одном экране. Без музыки левый слот превращается в крупные часы и быстрый запуск таймера.</sub>
     </td>
     <td width="50%" align="center" valign="top">
-      <img src="assets/screenshots/home.png" alt="Домашний экран и помодоро" width="100%">
+      <img src="assets/screenshots/aluminum.png" alt="Светлый корпус Raw Aluminum" width="100%">
       <br>
-      <b>🏠 Домашний хаб, Помодоро и метрики</b><br>
-      <sub>Часы, серия фокуса (<code>🍅</code>), быстрые чипы буфера, полки и наушников, статус микрофона/камеры, загрузка ЦП/ОЗУ и таймер.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center" valign="top">
-      <img src="assets/screenshots/audio.png" alt="Переключатель вывода звука" width="100%">
-      <br>
-      <b>🎧 Вывод звука в 1 клик, ползунок и Mute</b><br>
-      <sub>Ползунок громкости, индикатор Mute и мгновенное переключение между наушниками, колонками и монитором (<code>IPolicyConfig</code>).</sub>
-    </td>
-    <td width="50%" align="center" valign="top">
-      <img src="assets/screenshots/shelf.png" alt="Полка файлов" width="100%">
-      <br>
-      <b>📂 Полка файлов (мгновенный Drag &amp; Drop)</b><br>
-      <sub>Бросайте файлы даже на свёрнутый остров, открывайте двойным кликом, подсвечивайте в Проводнике и тяните в любое окно (OLE <code>DoDragDrop</code>).</sub>
+      <b>Светлый корпус «Алюминий» и Авто-тема</b><br>
+      <sub>5 материалов корпуса (<code>Графит</code>, <code>OLED</code>, <code>Алюминий</code>, <code>Авто</code> по теме Windows и <code>Стекло</code>) с единой 1px фаской.</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center" valign="top">
-      <img src="assets/screenshots/clips.png" alt="История буфера обмена" width="100%">
+      <img src="assets/screenshots/audio.png" alt="Звук: фейдеры и встроенный микшер" width="100%">
       <br>
-      <b>📋 Буфер в ОЗУ: текст и скриншоты (.png)</b><br>
-      <sub>Хранит в памяти до 6 скопированных текстов и скриншотов — с превью и перетаскиванием картинки наружу как <code>.png</code>-файла.</sub>
+      <b>Звук · Тактильные фейдеры и микшер</b><br>
+      <sub>Фейдеры громкости и яркости монитора (<code>LCD / DDC-CI</code>) с насечками, выбор вывода в 1 клик (<code>IPolicyConfig</code>) и встроенный per-app микшер <code>WASAPI</code>.</sub>
     </td>
     <td width="50%" align="center" valign="top">
-      <img src="assets/screenshots/device.png" alt="Подключение наушников" width="100%">
-      <img src="assets/screenshots/mini.png" alt="Свёрнутый режим и точки приватности" width="100%">
+      <img src="assets/screenshots/pocket.png" alt="Карман: полка файлов и RAM-буфер" width="100%">
       <br>
-      <b>🔋 Bluetooth-заряд и свёрнутый режим</b><br>
-      <sub>Кольцо заряда гарнитуры при подключении и аккуратная мини-капсула с индикаторами микрофона (🟠) и камеры (🟢).</sub>
+      <b>Карман · Полка файлов + RAM-буфер</b><br>
+      <sub>Двусторонний OLE Drag &amp; Drop («Тянуть всё»), упаковка файлов в <code>ZIP</code> в 1 клик и оперативная история текста/скриншотов с закреплением (Pin).</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <img src="assets/screenshots/qr.png" alt="Передача файла на телефон по Wi-Fi QR" width="100%">
+      <br>
+      <b>Передача на телефон по Wi-Fi (QR)</b><br>
+      <sub>Нажмите <code>QR</code> на любом файле в Кармане: поднимается одноразовый локальный HTTP-сервер на 5 минут и рисуется автономный SVG QR-код прямо в острове.</sub>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <img src="assets/screenshots/mini.png" alt="Свёрнутый кластер: мини-плеер, спутник-таймер и LED приватности" width="100%">
+      <br>
+      <b>Свёрнутый кластер и спутник-таймер</b><br>
+      <sub>Когда одновременно играет музыка и идёт фокус, таймер отстыковывается мини-спутником справа — рядом с аппаратным LED микрофона/камеры.</sub>
     </td>
   </tr>
 </table>
 
 <details>
-<summary><b>⚙️ Студия кастомизации и настроек (v0.5.0 — 4 вкладки)</b></summary>
+<summary><b>⚙️ Студия настроек v1.0 (Live-превью пружины, профили и диагностика модулей)</b></summary>
 <br>
 <div align="center">
-  <img src="assets/screenshots/settings.png" alt="Окно настроек Dynamic Island" width="430">
-  <p><sub>Акцентная палитра (Авто из обложки + 7 оттенков), материалы фона (OLED / Графит / Стекло), масштаб (90 / 100 / 110%), вид в покое (Пилюля / Мини-часы / Скрывать), способ раскрытия (Наведение / По клику / Хоткей), 4 пресета пружины, настройка интервалов Помодоро и хоткеев.</sub></p>
+  <img src="assets/screenshots/settings.png" alt="Студия настроек Dynamic Island v1.0" width="440">
+  <p><sub>Интерактивное мини-превью острова (клик проверяет физику пружины), 3 быстрых профиля (<code>Студия</code> / <code>Минималист</code> / <code>Игровой</code>), обновлённая аппаратная палитра, «Упор в верхний край» над вкладками браузера, запись хоткеев и живая панель диагностики модулей.</sub></p>
 </div>
 </details>
 
@@ -116,87 +117,101 @@
 
 <a id="features"></a>
 
-## 🚀 Возможности в деталях
+## Что нового в v1.0
 
-### 🎵 Музыка, медиа и управление звуком
-- **Системная интеграция Windows GSMTC** — работает со Spotify, Яндекс Музыкой, Apple Music, Tidal, Deezer, браузерами (Chrome, Edge, Firefox, Brave, Arc, Zen, Vivaldi), PotPlayer, mpv и любым медиаплеером Windows.
-- **Нативная обработка обложек (WIC `128×128`)** — обложка сжимается на стороне Rust до отправки в UI, а цвета эквалайзера и свечения рамки плавно подстраиваются под её оттенки.
-- **Переключение между плеером и хабом (`⊞`)** — кнопка домашнего экрана прямо в карточке музыки открывает доступ к полке, буферу, таймеру и звуку без скрытия мини-плеера; при наличии нескольких источников медиа между ними можно переключаться в 1 клик.
-- **Аудиовыход, микшер приложений и Mute микрофона** — выбор активного устройства вывода (`IPolicyConfig`), встроенный **микшер громкости по приложениям** (`IAudioSessionManager2`), ползунок громкости, мгновенный Mute звука (СКМ) и **аппаратный Mute микрофона** в 1 клик или по хоткею (`Ctrl+Alt+N`).
+### 1. Единая архитектура Split-Deck (`Пульт` · `Звук` · `Карман` · `Фокус`)
+- **Доступ ко всему в 1 клик:** переключение между вкладками по нижней рейке или клавишами `1`–`4` без прыжков высоты окна.
+- **Умный Empty-State:** когда музыка не играет, левая ячейка «Пульта» показывает крупные моноширинные часы, дату, счётчик фокус-сессий и быстрые кнопки `5м / 15м / 25м`.
+- **Медиа и скраббинг:** GSMTC (Spotify, Яндекс Музыка, браузеры, PotPlayer, mpv), мульти-сессии (`1/2 ▾`), живой таймкод при наведении на трекбар и перемотка ±5 сек колёсиком мыши.
 
-### 📂 Полка файлов и умный буфер обмена (текст + скриншоты)
-- **Мгновенный Drag & Drop в обе стороны (включая «Тянуть всё»)** — перетаскивайте файлы из Проводника прямо на свёрнутый остров или жмите **`+ Из буфера`** (`CF_HDROP`), а затем вытягивайте по одному или **все файлы разом** через системный OLE `SHCreateDataObject` / `DoDragDrop`.
-- **Цветные бейджи расширений, сохранение и быстрый обзор** — закреплённые на полке файлы сохраняются между перезапусками (`shelf.json`), одиночный клик подсвечивает файл в Проводнике (`SHOpenFolderAndSelectItems`), а двойной клик сразу открывает его.
-- **Приватная RAM-история текста и скриншотов с закреплением (Pin)** — хранит последние 6 записей (текст и скриншоты с WIC-миниатюрами) исключительно в ОЗУ; важные записи можно **закрепить**, чтобы они держались сверху и не вытеснялись. Пароли из менеджеров паролей игнорируются.
+### 2. Звук, яркость и аппаратные микро-HUD
+- **Тактильные фейдеры** для громкости и яркости экрана (ноутбуки через `\\.\LCD` + внешние мониторы по `DDC/CI`) и встроенный переключатель `[Устройства | Микшер]` без ухода со вкладки.
+- **Аппаратные LED-индикаторы:** 16-сегментные шкалы громкости и яркости, физические кейкапы для раскладки (`[RU]`), `Caps Lock` (`[⇪]`) и аппаратного Mute микрофона (`[MUTE]`, `Ctrl+Alt+N`).
+- **Контроль приватности:** LED-точки микрофона и камеры по реестру Windows и активным сессиям захвата `WASAPI`.
 
-### 🍅 Таймер, Помодоро и режим фокуса
-- **Гибкие интервалы** — быстрые кнопки `5 мин`, `15 мин`, `Помодоро 25`, свой таймер от `1` до `180 мин` (кнопками или колёсиком мыши) и добавление `+1 мин` на ходу.
-- **Устойчивость к перезапуску** — активный отсчёт сохраняется и продолжает идти без потерь после перезапуска приложения.
-- **Тихий режим (`🌙`) и статистика** — ручной режим «Не беспокоить» и автоприглушение второстепенных всплывающих уведомлений во время фокус-сессии, плюс 30-дневная история (сегодня, за 7 дней и серия дней подряд).
+### 3. Карман: Полка файлов, ZIP, Wi-Fi QR и RAM-буфер
+- **Двусторонний OLE Drag & Drop:** бросайте файлы прямо на свёрнутый остров, вставляйте из буфера (`+`), открывайте двойным кликом, подсвечивайте в Проводнике или вытягивайте всё разом.
+- **Сжатие в ZIP (`tar.exe`)** и **локальный Wi-Fi QR-шаринг** — передавайте файл с ПК на смартфон без мессенджеров и проводов.
+- **RAM-буфер обмена:** до 6 текстов и скриншотов с миниатюрами, закреплением (Pin) и вытягиванием картинки как `.png`. Никогда не сохраняется на диск.
 
-### 🛡️ Индикаторы системы, автообновление и кастомизация
-- **Контроль микрофона и камеры** — светящиеся точки в контрастной мини-капсуле справа от острова (🟠 микрофон, 🟢 камера) и мягкая подсветка рамки срабатывают по реестру (`HKCU`/`HKLM`) **и** живым WASAPI-сессиям захвата звука.
-- **Метрики и батарея** — загрузка ЦП/ОЗУ, **скорость сети (`↓ / ↑`)** (только при раскрытом острове — ноль нагрузки в покое), батарея ноутбука и заряд Bluetooth-гарнитур (`SetupAPI`).
-- **Обновление в 1 клик** — фоновая проверка GitHub Releases (с авто-ретраем и повтором раз в 6 часов) и прямая загрузка установщика с прогресс-баром прямо из острова или настроек.
-- **Глубокая кастомизация и режим «Просто капсула»** — выбор размера капсулы и мини-плеера (`Компактная` / `Обычная` / `Крупная`), настройка содержимого в режиме «Просто капсула» (мини-плеер, таймер, часы), палитра акцентов, материалы (`OLED`, `Графит`, `Стекло`), 4 пресета пружины и клавиатурная навигация (`Esc`, `Space`, стрелки).
+### 4. Фокус, Помодоро и защита вкладок браузера
+- **7-дневная матрица активности** на основе реальной 30-дневной истории (`stats.json`) и выбор действия по окончании таймера: **Звук**, **Тихо** или **Сон ПК**.
+- **Защита вкладок браузера:** полоска `sliver` над развёрнутым окном показывает прогресс задержки раскрытия, а опция **«Упор в верхний край (`y = 0`)»** полностью исключает случайные раскрытия при переключении вкладок.
 
 ---
 
 <a id="controls"></a>
 
-## ⌨️ Горячие клавиши и жесты
+## Жесты и горячие клавиши
 
 | Действие | Сочетание или жест |
 | :--- | :--- |
-| **Раскрыть / закрепить остров** | <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>I</kbd> *(переназначается в настройках)* или наведение курсора |
-| **Старт Помодоро / пауза таймера** | <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd> *(переназначается в настройках)* |
-| **Режим «Просто капсула» (вкл / выкл)** | <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>M</kbd> *(переназначается, также есть в меню трея)* |
-| **Выключить / включить микрофон (Mute Mic)** | <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>N</kbd> *(переназначается)* или кнопка микрофона в хабе |
-| **Изменить системную громкость** | Прокрутка **колёсика мыши** над островом *(опционально — и над свёрнутым)* |
-| **Выключить / включить звук (Mute)** | **Средняя кнопка мыши** по острову или кнопка `🔇` в панели звука |
-| **Следующий / предыдущий трек** | Горизонтальный **свайп двумя пальцами** по тачпаду или кнопки плеера |
-| **Пауза / воспроизведение трека** | **Двойной клик** по обложке или названию трека |
-| **Показать файл с полки в папке** | **Одиночный клик** по файлу на полке *(зажатие мыши — перетаскивание наружу)* |
-| **Выбрать минуты своего таймера** | **Колёсико мыши** или кнопки <kbd>−</kbd> / <kbd>+</kbd> *(с <kbd>Shift</kbd> — шаг по 5 мин)* |
+| **Раскрыть / закрепить остров** | <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>I</kbd> *(переназначается)* или наведение |
+| **Переключить вкладку в раскрытом острове** | <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> или клик по нижней рейке |
+| **Старт Помодоро / пауза таймера** | <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd> *(переназначается)* |
+| **Режим «Просто капсула» (вкл / выкл)** | <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>M</kbd> *(переназначается)* |
+| **Выключить / включить микрофон (Mute Mic)** | <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>N</kbd> *(переназначается)* |
+| **Громкость / Яркость монитора** | **Колёсико мыши** / <kbd>Shift</kbd> + **колёсико** над островом |
+| **Mute системного звука** | **Средняя кнопка мыши** по острову |
+| **Перемотка трека ±5 сек / выбор минут таймера** | **Колёсико мыши** над плеером в «Пульте» или над таймером в «Фокусе» |
+| **Следующий / предыдущий трек** | Горизонтальный **свайп двумя пальцами** или кнопки плеера |
+| **Пауза / воспроизведение** | <kbd>Space</kbd> на вкладке «Пульт» или **двойной клик** по обложке |
+| **Закрыть раскрытый остров / QR-экран** | <kbd>Esc</kbd> |
+
+---
+
+<a id="kova-ipc"></a>
+
+## Шина экосистемы Kova (`\\.\pipe\kova-dynamic-island`)
+
+Dynamic Island слушает локальный именованный канал Windows (0% CPU в ожидании) — любая утилита экосистемы (**SnapShot**, **Zapret2 GUI**, **Kova** или собственный скрипт) может вывести живой тост с миниатюрой и перетаскиванием файла прямо в остров:
+
+```json
+{
+  "source": "snapshot",
+  "kind": "screenshot",
+  "title": "SnapShot · Скопировано",
+  "subtitle": "1240 × 720 · Тяните прямо в чат",
+  "path": "C:\\Users\\user\\Pictures\\SnapShot\\SnapShot-2026-12-11.png"
+}
+```
 
 ---
 
 <a id="install"></a>
 
-## 📦 Установка и запуск
+## Установка
 
-1. Скачайте свежую сборку со [страницы релизов](https://github.com/raiyaxkrash/dynamic-island/releases/latest):
-   - **`Dynamic-Island-0.7.3-x64-setup.exe`** — классический установщик с ярлыками и удалением через систему.
-   - **`dynamic-island-0.7.3-x64-portable.exe`** — портативный один файл (можно положить в любую папку и сразу запустить).
-2. После запуска остров появится у верхнего края экрана, а его значок — в системном трее Windows (левый клик по значку в трее открывает окно настроек).
+1. Установите через **[Kova Launcher](https://github.com/raiyaxkrash/kova)** в 1 клик или скачайте свежий релиз со [страницы Releases](https://github.com/raiyaxkrash/dynamic-island/releases/latest):
+   - **`Dynamic-Island-*-x64-setup.exe`** — классический установщик для текущего пользователя.
+   - **`dynamic-island-*-x64-portable.exe`** — портативный один файл без установки.
+2. После запуска остров появится у верхнего края экрана, а левый клик по значку в трее откроет **Студию настроек**. Обновления устанавливаются бесшовно в 1 клик прямо из приложения.
 
 > [!NOTE]
-> **Подсказка по Windows SmartScreen:** исполняемый файл пока не подписан платным сертификатом Authenticode, поэтому при первом запуске Windows может показать окно *«Система Windows защитила ваш компьютер»*. Нажмите **Подробнее → Выполнить в любом случае** — либо соберите приложение самостоятельно из исходного кода за пару минут.
+> **Windows SmartScreen:** бинарник не подписан платным сертификатом Authenticode. При первом запуске нажмите **Подробнее → Выполнить в любом случае** — или соберите приложение самостоятельно из исходников.
 
 ---
 
 <a id="architecture"></a>
 
-## 🧩 Архитектура проекта
-
-Все системные модули работают в изолированных потоках по нативным уведомлениям Windows API и отправляют компактные события во фронтенд через Tauri IPC:
+## Архитектура
 
 ```mermaid
 flowchart LR
   subgraph WinAPI["События Windows (Win32 / WinRT)"]
-    M["GSMTC + WIC 128x128"]
-    A["Core Audio + IPolicyConfig"]
-    C["Clipboard + OLE DragDrop"]
-    P["Registry Mic/Cam + Power + SetupAPI"]
-    H["Win32 Hover / DPI / Hotkeys"]
+    M["GSMTC + WIC 128×128"]
+    A["WASAPI + IPolicyConfig + LCD/DDC-CI"]
+    C["Clipboard + OLE DragDrop + LAN HTTP"]
+    P["Registry Privacy/Theme + Power + SetupAPI"]
+    H["Hover / Edge-Push / Hotkeys / Kova Pipe"]
   end
 
   subgraph Core["Rust Core (Tauri 2)"]
-    S["Shared State + Settings + Shelf"]
+    S["Shared State + Profiles + Diagnostics + Updater"]
   end
 
-  subgraph UI["WebView2 UI (Vanilla JS/CSS)"]
-    R["60 FPS Spring Engine + i18n (RU/EN)"]
+  subgraph UI["WebView2 UI (Vanilla JS / CSS)"]
+    R["Split-Deck v1.0 + 60–240 FPS Spring + SVG QR + i18n"]
   end
 
   M & A & C & P & H --> S --> R
@@ -208,67 +223,68 @@ flowchart LR
 ```text
 dynamic-island/
 ├── src-tauri/src/
-│   ├── lib.rs          # Инициализация Tauri, локализованный трей, IPC-команды, ротация логов
-│   ├── media.rs        # Событийный GSMTC, мульти-сессии и WIC-даунскейл обложек до 128×128
-│   ├── audio.rs        # Core Audio (IMMNotificationClient), 1-клик смена вывода и Mute
-│   ├── shelf.rs        # Сохраняемая полка файлов, показ в Проводнике и нативный OLE DoDragDrop
-│   ├── clipboard.rs    # AddClipboardFormatListener, RAM-история текста, запись и чтение CF_HDROP
-│   ├── hover.rs        # Click-through (WS_EX_TRANSPARENT), topbusy, смешанный DPI и fullscreen
-│   ├── devices.rs      # Чтение заряда Bluetooth-устройств через SetupAPI
-│   ├── privacy.rs      # RegNotifyChangeKeyValue для индикаторов микрофона и камеры
-│   ├── power.rs        # RegisterPowerSettingNotification для батареи и расчёта времени работы
-│   ├── keyboard.rs     # Отслеживание смены раскладки (15+ языков) и состояния Caps Lock
-│   ├── hotkeys.rs      # Глобальные горячие клавиши RegisterHotKey с проверкой комбинаций
-│   ├── settings.rs     # Конфигурация, автозапуск в реестре и 30-дневная статистика помодоро
-│   ├── sysinfo.rs      # Загрузка ЦП и памяти (включая ГБ) + полуночный сброс счётчика
-│   ├── updater.rs      # Проверка и 1-клик установка релизов GitHub через WinHttp
+│   ├── lib.rs          # Tauri Core, трей, профили, диагностика, IPC-команды, логи
+│   ├── media.rs        # Событийный GSMTC, мульти-сессии и WIC 128×128
+│   ├── audio.rs        # Core Audio (IMMNotificationClient), микшер WASAPI, IPolicyConfig, Mic Mute
+│   ├── brightness.rs   # Управление яркостью ноутбуков (\\.\LCD) и внешних мониторов (DDC/CI)
+│   ├── shelf.rs        # Полка файлов, OLE DoDragDrop, ZIP (tar.exe) и локальный LAN HTTP-сервер
+│   ├── clipboard.rs    # AddClipboardFormatListener, RAM-история текста/скриншотов, CF_HDROP
+│   ├── kova_ipc.rs     # Именованный канал \\.\pipe\kova-dynamic-island и наблюдатель темы Windows
+│   ├── hover.rs        # Click-through (WS_EX_TRANSPARENT), topbusy, edge-push, DPI и fullscreen
+│   ├── devices.rs      # Заряд Bluetooth-устройств через SetupAPI
+│   ├── privacy.rs      # Индикаторы микрофона и камеры (реестр + WASAPI)
+│   ├── power.rs        # RegisterPowerSettingNotification для батареи
+│   ├── keyboard.rs     # Раскладка клавиатуры и Caps Lock
+│   ├── hotkeys.rs      # Глобальные горячие клавиши RegisterHotKey
+│   ├── settings.rs     # Конфигурация, автозапуск, 30-дневная история и 7-дневная матрица
+│   ├── sysinfo.rs      # ЦП, память и скорость сети ↓/↑
+│   ├── updater.rs      # Бесшовное самообновление и GitHub Releases через WinHttp
 │   ├── wic.rs          # Общие утилиты WIC и RAII-обёртка COM
 │   └── winmsg.rs       # Общий цикл скрытых окон сообщений HWND_MESSAGE
 └── ui/
-    ├── index.html      # Разметка всех состояний и панелей острова
-    ├── island.css      # Стили, адаптивное свечение рамки и микроанимации
-    ├── spring.js       # Физика затухающих пружин (60 FPS) и 4 пресета упругости
-    ├── island.js       # Стейт-машина HUD, микшер, таймер, полка, буфер и жесты
-    ├── i18n.js         # Полный словарь локализации (Русский / English)
-    ├── settings.html   # Окно настроек на 4 вкладки
-    └── settings.js     # Логика настроек, запись хоткеев и прогресс обновлений
+    ├── index.html      # 4-вкладочный Split-Deck, спутник и 17 аппаратных состояний HUD
+    ├── island.css      # Дизайн-система «Anodized Instrument» (Graphite / OLED / Aluminum / Glass)
+    ├── spring.js       # Физика затухающих пружин (60–240 FPS, dt-clamp)
+    ├── qr.js           # Автономный генератор SVG QR-кодов (ISO/IEC 18004)
+    ├── island.js       # Стейт-машина Split-Deck, скраббинг, микшер, QR и Kova-тосты
+    ├── i18n.js         # Полная локализация RU / EN
+    ├── settings.html   # Студия настроек v1.0 с Live-превью, профилями и диагностикой
+    └── settings.js     # Интерактивная логика превью, запись хоткеев и обновления
 ```
 
 </details>
 
 ---
 
-<a id="build"></a>
-
-## 🛠️ Сборка из исходников
+## Сборка из исходников
 
 Понадобятся **Node.js 20+** и **Rust** (`stable-x86_64-pc-windows-msvc`).
 
 ```bash
-# 1. Клонирование и установка зависимостей
 git clone https://github.com/raiyaxkrash/dynamic-island.git
 cd dynamic-island
 npm install
 
-# 2. Запуск в режиме разработки
+# Режим разработки
 npm run dev
 
-# 3. Проверка синтаксиса JS и модульных тестов Rust
+# Проверки JS, Clippy и модульных тестов Rust
+node --check ui/spring.js
+node --check ui/qr.js
 node --check ui/i18n.js
 node --check ui/island.js
+node --check ui/settings.js
+cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
 cargo test --manifest-path src-tauri/Cargo.toml
 
-# 4. Сборка оптимизированного релиза и NSIS-установщика
+# Сборка релиза и NSIS-установщика
 npm run build
 ```
-
-Готовый бинарник появится в `src-tauri/target/release/dynamic-island.exe`, а установщик — в `src-tauri/target/release/bundle/nsis/`.
 
 ---
 
 <div align="center">
 
-Лицензия **[MIT](LICENSE)** &nbsp;·&nbsp; Сделано с любовью к деталям на **Rust + Tauri 2**  
-Если проект оказался полезен — поставьте ⭐ репозиторию!
+Лицензия **[MIT](LICENSE)** &nbsp;·&nbsp; Сделано на **Rust + Tauri 2** · Часть экосистемы **[Kova](https://github.com/raiyaxkrash/kova)**
 
 </div>
