@@ -1,7 +1,13 @@
 //! Полка для файлов (File Shelf) с сохранением между перезапусками, добавлением из буфера,
 //! открытием файла, показом в Проводнике (`SHOpenFolderAndSelectItems`) и перетаскиванием (`DoDragDrop`).
 
+use std::io::{Read, Write};
+use std::net::{TcpListener, TcpStream, UdpSocket};
+use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Mutex, OnceLock};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager};
@@ -170,6 +176,174 @@ pub fn start_drag_many(paths: Vec<String>) {
             OleUninitialize();
         }
     });
+}
+
+/// Упаковывает файлы с полки в единый `.zip`-архив через встроенный в Windows `tar.exe`.
+pub fn zip_files(paths: Vec<String>) -> Result<PathBuf, String> {
+    let existing: Vec<PathBuf> = paths
+        .into_iter()
+        .map(PathBuf::from)
+        .filter(|p| p.exists())
+        .collect();
+    if existing.is_empty() {
+        return Err("empty".to_string());
+    }
+    let out_dir = existing[0]
+        .parent()
+        .map(Path::to_path_buf)
+        .unwrap_or_else(std::env::temp_dir);
+    let ts = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    let archive = out_dir.join(format!("DynamicIsland-Pack-{ts}.zip"));
+
+    // Группируем по родительской директории через `-C <dir> <name>`, чтобы в архиве были чистые имена.
+    let mut cmd = std::process::Command::new("tar.exe");
+    cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
+    cmd.arg("-a").arg("-c").arg("-f").arg(&archive);
+    for p in &existing {
+        let Some(parent) = p.parent() else { continue };
+        let Some(name) = p.file_name() else { continue };
+        cmd.arg("-C").arg(parent).arg(name);
+    }
+    let status = cmd.status().map_err(|_| "tar_missing".to_string())?;
+    if status.success() && archive.exists() {
+        Ok(archive)
+    } else {
+        Err("zip_failed".to_string())
+    }
+}
+
+#[derive(Serialize, Clone, Debug)]
+pub struct ShareInfo {
+    pub url: String,
+    pub name: String,
+    pub size: u64,
+}
+
+static SHARE_GEN: AtomicU64 = AtomicU64::new(0);
+static SHARE_INFO: OnceLock<Mutex<Option<ShareInfo>>> = OnceLock::new();
+
+fn local_lan_ip() -> Option<String> {
+    let sock = UdpSocket::bind("0.0.0.0:0").ok()?;
+    sock.connect("1.1.1.1:80").ok()?;
+    Some(sock.local_addr().ok()?.ip().to_string())
+}
+
+fn percent_encode_name(name: &str) -> String {
+    let mut out = String::with_capacity(name.len());
+    for b in name.bytes() {
+        if b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.') {
+            out.push(b as char);
+        } else {
+            out.push_str(&format!("%{b:02X}"));
+        }
+    }
+    out
+}
+
+fn serve_share_request(mut stream: TcpStream, expected_path: &str, file_path: &Path, file_name: &str) {
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(3)));
+    let _ = stream.set_write_timeout(Some(Duration::from_secs(30)));
+    let mut req = [0u8; 2048];
+    let Ok(n) = stream.read(&mut req) else { return };
+    let head = String::from_utf8_lossy(&req[..n]);
+    let first_line = head.lines().next().unwrap_or("");
+    let mut parts = first_line.split_whitespace();
+    let method = parts.next().unwrap_or("");
+    let target = parts.next().unwrap_or("");
+    if (method != "GET" && method != "HEAD") || target != expected_path {
+        let _ = stream.write_all(b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+        return;
+    }
+    let Ok(mut f) = std::fs::File::open(file_path) else {
+        let _ = stream.write_all(b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+        return;
+    };
+    let size = f.metadata().map(|m| m.len()).unwrap_or(0);
+    let safe_ascii: String = file_name
+        .chars()
+        .map(|c| if c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_') { c } else { '_' })
+        .collect();
+    let encoded_utf8 = percent_encode_name(file_name);
+    let headers = format!(
+        "HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: {size}\r\nContent-Disposition: attachment; filename=\"{safe_ascii}\"; filename*=UTF-8''{encoded_utf8}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n"
+    );
+    if stream.write_all(headers.as_bytes()).is_err() || method == "HEAD" {
+        return;
+    }
+    let mut buf = [0u8; 64 * 1024];
+    loop {
+        match f.read(&mut buf) {
+            Ok(0) | Err(_) => break,
+            Ok(read) => {
+                if stream.write_all(&buf[..read]).is_err() {
+                    break;
+                }
+            }
+        }
+    }
+}
+
+/// Поднимает одноразовый локальный HTTP-сервер в Wi-Fi сети на 5 минут для передачи файла на телефон по QR.
+pub fn start_lan_share(path: String) -> Result<ShareInfo, String> {
+    let p = PathBuf::from(&path);
+    if !p.exists() || p.is_dir() {
+        return Err("invalid_file".to_string());
+    }
+    let size = p.metadata().map(|m| m.len()).unwrap_or(0);
+    let name = p
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or("file")
+        .to_string();
+    let ip = local_lan_ip().ok_or_else(|| "no_network".to_string())?;
+    let listener = TcpListener::bind("0.0.0.0:0").map_err(|_| "bind_failed".to_string())?;
+    let port = listener.local_addr().map_err(|_| "bind_failed".to_string())?.port();
+    let _ = listener.set_nonblocking(true);
+
+    let gen = SHARE_GEN.fetch_add(1, Ordering::SeqCst) + 1;
+    let nanos = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(1);
+    let token = format!("{:08x}{:04x}", (nanos as u32) ^ (port as u32), (gen as u16) ^ 0xA55A);
+    let route = format!("/{token}/{}", percent_encode_name(&name));
+    let url = format!("http://{ip}:{port}{route}");
+    let info = ShareInfo {
+        url: url.clone(),
+        name: name.clone(),
+        size,
+    };
+    *crate::lock(SHARE_INFO.get_or_init(|| Mutex::new(None))) = Some(info.clone());
+
+    std::thread::spawn(move || {
+        let deadline = Instant::now() + Duration::from_secs(300);
+        while Instant::now() < deadline && SHARE_GEN.load(Ordering::SeqCst) == gen {
+            match listener.accept() {
+                Ok((stream, _)) => {
+                    let route_c = route.clone();
+                    let path_c = p.clone();
+                    let name_c = name.clone();
+                    std::thread::spawn(move || serve_share_request(stream, &route_c, &path_c, &name_c));
+                }
+                Err(ref e) if e.kind() == std::io::ErrorKind::WouldBlock => {
+                    std::thread::sleep(Duration::from_millis(80));
+                }
+                Err(_) => break,
+            }
+        }
+        if SHARE_GEN.load(Ordering::SeqCst) == gen {
+            *crate::lock(SHARE_INFO.get_or_init(|| Mutex::new(None))) = None;
+        }
+    });
+    Ok(info)
+}
+
+pub fn stop_lan_share() {
+    SHARE_GEN.fetch_add(1, Ordering::SeqCst);
+    *crate::lock(SHARE_INFO.get_or_init(|| Mutex::new(None))) = None;
 }
 
 #[cfg(test)]

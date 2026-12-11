@@ -6,20 +6,22 @@
   <title>Настройки Dynamic Island</title>
   <style>
     :root {
-      --bg: #0f0f10;
-      --surface: #141415;
-      --card: #19191b;
-      --raised: #232325;
-      --line: rgba(237, 237, 237, 0.08);
-      --line-strong: rgba(237, 237, 237, 0.14);
-      --fg: #ededed;
-      --fg-secondary: #a1a1a6;
-      --dim: #85858b;
-      --on: #3b82f6;
-      --off: #2c2c30;
-      --warn: #e59a3c;
-      --danger: #e5484d;
-      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --bg: #0c0c0e;
+      --surface: #141417;
+      --card: #17171b;
+      --raised: #202026;
+      --line: rgba(255, 255, 255, 0.08);
+      --line-strong: rgba(255, 255, 255, 0.14);
+      --bevel: rgba(255, 255, 255, 0.09);
+      --fg: #f2f2f4;
+      --fg-secondary: #9b9ba4;
+      --dim: #73737e;
+      --on: #f09a36;
+      --off: #27272e;
+      --green: #45c486;
+      --warn: #f09a36;
+      --danger: #e54d4d;
+      --ease: cubic-bezier(0.23, 1, 0.32, 1);
       --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
       --font-mono: "Cascadia Mono", "JetBrains Mono", "Consolas", monospace;
       color-scheme: dark;
@@ -28,8 +30,8 @@
     html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); overflow: hidden; }
     body {
       font-family: var(--font-sans);
-      font-size: 14px;
-      line-height: 20px;
+      font-size: 13.5px;
+      line-height: 19px;
       -webkit-font-smoothing: antialiased;
       user-select: none;
       display: flex;
@@ -38,92 +40,181 @@
     button { font: inherit; color: inherit; }
     :focus-visible { outline: 2px solid var(--on); outline-offset: 2px; }
 
-    header { height: 52px; flex: none; display: flex; align-items: center; gap: 12px; padding: 0 12px 0 16px; }
-    .logo { width: 28px; height: 12px; border-radius: 6px; background: #000; border: 1px solid var(--line-strong); position: relative; }
+    header { height: 50px; flex: none; display: flex; align-items: center; gap: 11px; padding: 0 12px 0 16px; border-bottom: 1px solid var(--line); }
+    .logo { width: 30px; height: 12px; border-radius: 6px; background: #000; border: 1px solid var(--line-strong); position: relative; box-shadow: inset 0 1px 0 var(--bevel); }
     .logo::after { content: ""; position: absolute; right: 4px; top: 3px; width: 4px; height: 4px; border-radius: 50%; background: var(--on); }
-    header h1 { flex: 1; margin: 0; font-size: 15px; line-height: 20px; font-weight: 500; }
-    .close { width: 32px; height: 32px; border: 1px solid transparent; border-radius: 8px; background: transparent; cursor: pointer; display: grid; place-items: center; color: var(--dim); transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease); }
-    .close:hover { background: rgba(229, 72, 77, 0.16); border-color: rgba(229, 72, 77, 0.32); color: var(--danger); }
-    .close svg { width: 16px; height: 16px; }
+    header h1 { flex: 1; margin: 0; font-size: 14.5px; font-weight: 600; letter-spacing: -0.01em; }
+    .ver-pill { font-family: var(--font-mono); font-size: 11px; color: var(--dim); padding: 2px 7px; border-radius: 6px; background: var(--surface); border: 1px solid var(--line); }
+    .close { width: 30px; height: 30px; border: 1px solid transparent; border-radius: 8px; background: transparent; cursor: pointer; display: grid; place-items: center; color: var(--dim); transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease); }
+    .close:hover { background: rgba(229, 77, 77, 0.16); border-color: rgba(229, 77, 77, 0.32); color: var(--danger); }
+    .close svg { width: 15px; height: 15px; }
 
     .tabs {
       flex: none;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 4px;
-      margin: 0 16px 12px;
+      margin: 12px 16px 10px;
       padding: 4px;
-      border-radius: 12px;
+      border-radius: 11px;
       background: var(--surface);
       border: 1px solid var(--line);
     }
     .tab-btn {
-      height: 32px;
+      height: 30px;
       border: 1px solid transparent;
-      border-radius: 8px;
+      border-radius: 7px;
       background: transparent;
       color: var(--dim);
-      font-size: 13px;
-      line-height: 20px;
+      font-size: 12.5px;
       font-weight: 500;
       cursor: pointer;
       transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
     }
-    .tab-btn:hover { color: var(--fg); }
+    .tab-btn:hover { color: var(--fg-secondary); }
     .tab-btn.active {
       background: var(--raised);
       border-color: var(--line-strong);
       color: var(--fg);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 1px 0 var(--bevel);
     }
 
     main { flex: 1; overflow-y: auto; padding: 4px 16px 20px; scrollbar-width: thin; }
     main::-webkit-scrollbar { width: 4px; }
     main::-webkit-scrollbar-track { background: transparent; }
-    main::-webkit-scrollbar-thumb { background: rgba(237, 237, 237, 0.14); border-radius: 4px; }
-    main::-webkit-scrollbar-button { display: none; }
+    main::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 4px; }
 
     .pane { display: none; }
     .pane.active { display: block; }
-    section + section { margin-top: 20px; }
-    h2 { margin: 0 0 8px 4px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--dim); }
-    .card { background: var(--card); border-radius: 14px; overflow: hidden; border: 1px solid var(--line); }
-    .row { display: flex; align-items: center; gap: 12px; padding: 12px 16px; min-height: 48px; }
-    .row.compact { min-height: 40px; padding: 12px 16px 8px; }
+    section + section { margin-top: 16px; }
+    h2 { margin: 0 0 7px 4px; font-size: 11.5px; font-weight: 600; color: var(--dim); }
+    .card { background: var(--card); border-radius: 13px; overflow: hidden; border: 1px solid var(--line); }
+    .row { display: flex; align-items: center; gap: 12px; padding: 11px 14px; min-height: 46px; }
+    .row.compact { min-height: 36px; padding: 11px 14px 7px; }
     .row + .row { border-top: 1px solid var(--line); }
     .txt { flex: 1; min-width: 0; }
-    .t { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--fg); }
-    .d { font-size: 12px; line-height: 16px; color: var(--dim); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .t { font-size: 13.5px; font-weight: 500; color: var(--fg); }
+    .d { font-size: 11.5px; line-height: 15px; color: var(--dim); margin-top: 2px; font-variant-numeric: tabular-nums; }
     .d.err { color: var(--warn); }
 
-    .sw { position: relative; flex: none; width: 40px; height: 24px; }
+    /* === LIVE INTERACTIVE PREVIEW STAGE === */
+    .preview-stage {
+      position: relative;
+      height: 118px;
+      border-radius: 13px;
+      border: 1px solid var(--line-strong);
+      background:
+        radial-gradient(360px 120px at 75% 110%, rgba(240, 154, 54, 0.14), transparent 62%),
+        linear-gradient(180deg, #13141a 0%, #191b22 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 14px;
+      margin-bottom: 14px;
+      overflow: hidden;
+      transition: background 240ms var(--ease);
+    }
+    .preview-stage.light {
+      background: linear-gradient(180deg, #e5e5e8 0%, #d5d6dc 100%);
+    }
+    .pv-island {
+      position: relative;
+      height: 32px;
+      width: 196px;
+      border-radius: 16px;
+      background: #0c0c0e;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 0 0 1px rgba(255, 255, 255, 0.14), 0 10px 26px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px 0 6px;
+      cursor: pointer;
+      overflow: hidden;
+      transform-origin: 50% 0%;
+    }
+    .pv-island[data-bg="oled"] { background: #000000; }
+    .pv-island[data-bg="glass"] { background: rgba(16, 16, 20, 0.78); backdrop-filter: blur(18px); }
+    .pv-island[data-bg="aluminum"] {
+      background: #f1f1f3;
+      color: #141418;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 0 0 1px rgba(18, 18, 22, 0.16), 0 8px 20px rgba(15, 15, 20, 0.16);
+    }
+    .pv-island[data-bd="none"] { box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35); }
+    .pv-island[data-bd="glow"] {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 0 0 1px color-mix(in srgb, var(--pv-accent, #f09a36) 55%, rgba(255, 255, 255, 0.14)), 0 4px 16px -3px color-mix(in srgb, var(--pv-accent, #f09a36) 35%, transparent);
+    }
+    .pv-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .pv-art { width: 20px; height: 20px; border-radius: 5px; background: linear-gradient(135deg, var(--pv-accent, #f09a36), #25252d); flex: none; }
+    .pv-title { font-size: 11.5px; font-weight: 500; white-space: nowrap; }
+    .pv-eq { display: flex; align-items: flex-end; gap: 2px; height: 11px; }
+    .pv-eq i { width: 2.5px; border-radius: 1.5px; background: var(--pv-accent, #f09a36); display: block; }
+    .pv-eq i:nth-child(1) { height: 5px; }
+    .pv-eq i:nth-child(2) { height: 11px; }
+    .pv-eq i:nth-child(3) { height: 7px; }
+    .pv-eq i:nth-child(4) { height: 9px; }
+    .pv-hint {
+      position: absolute;
+      bottom: 8px;
+      font-size: 11px;
+      color: var(--dim);
+      pointer-events: none;
+    }
+    .preview-stage.light .pv-hint { color: rgba(20, 20, 24, 0.55); }
+
+    /* Quick Profile Cards */
+    .profiles {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 4px 14px 14px;
+    }
+    .prof-btn {
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--line-strong);
+      background: var(--raised);
+      box-shadow: inset 0 1px 0 var(--bevel);
+      color: var(--fg);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease), transform 110ms var(--ease);
+    }
+    .prof-btn:hover { background: #292932; border-color: rgba(255, 255, 255, 0.22); }
+    .prof-btn:active { transform: scale(0.97); }
+    .prof-btn.done { border-color: var(--on); color: var(--on); }
+
+    .sw { position: relative; flex: none; width: 38px; height: 22px; }
     .sw input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
-    .sw span { position: absolute; inset: 0; border-radius: 12px; background: var(--off); border: 1px solid var(--line); transition: background-color 180ms var(--ease), border-color 180ms var(--ease); }
+    .sw span { position: absolute; inset: 0; border-radius: 11px; background: var(--off); border: 1px solid var(--line); transition: background-color 180ms var(--ease), border-color 180ms var(--ease); }
     .sw span::after {
       content: "";
       position: absolute;
       top: 2px;
       left: 2px;
-      width: 18px;
-      height: 18px;
+      width: 16px;
+      height: 16px;
       border-radius: 50%;
       background: var(--fg);
-      transition: transform 220ms var(--ease);
+      transition: transform 200ms var(--ease);
     }
     .sw input:checked + span { background: var(--on); border-color: transparent; }
     .sw input:checked + span::after { transform: translateX(16px); }
 
-    .seg { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); margin: 0 16px 12px; }
+    .seg { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); padding: 3px; border-radius: 9px; background: var(--surface); border: 1px solid var(--line); margin: 0 14px 12px; }
     .seg.two { grid-template-columns: repeat(2, 1fr); }
     .seg.four { grid-template-columns: repeat(4, 1fr); }
-    .seg .pill { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 3); border-radius: 6px; background: var(--raised); border: 1px solid var(--line-strong); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); transition: transform 220ms var(--ease); }
-    .seg.two .pill { width: calc((100% - 8px) / 2); }
-    .seg.four .pill { width: calc((100% - 8px) / 4); }
-    .seg button { position: relative; height: 28px; border: none; background: transparent; font-size: 12px; line-height: 16px; font-weight: 400; color: var(--dim); cursor: pointer; transition: color 140ms var(--ease); padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+    .seg.five { grid-template-columns: repeat(5, 1fr); }
+    .seg .pill { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 3); border-radius: 6px; background: var(--raised); border: 1px solid var(--line-strong); box-shadow: inset 0 1px 0 var(--bevel); transition: transform 200ms var(--ease); }
+    .seg.two .pill { width: calc((100% - 6px) / 2); }
+    .seg.four .pill { width: calc((100% - 6px) / 4); }
+    .seg.five .pill { width: calc((100% - 6px) / 5); }
+    .seg button { position: relative; height: 26px; border: none; background: transparent; font-size: 11.5px; color: var(--dim); cursor: pointer; transition: color 140ms var(--ease); padding: 0 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
     .seg button:hover { color: var(--fg-secondary); }
     .seg button[aria-pressed="true"] { color: var(--fg); font-weight: 500; }
 
-    .swatches { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 16px 16px; }
+    .swatches { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 14px 14px; }
     .swatch {
       width: 28px;
       height: 28px;
@@ -131,7 +222,6 @@
       border: 1px solid var(--line-strong);
       padding: 0;
       cursor: pointer;
-      position: relative;
       transition: transform 140ms var(--ease), box-shadow 140ms var(--ease);
     }
     .swatch:hover { transform: scale(1.08); }
@@ -139,20 +229,17 @@
       border-color: transparent;
       box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--fg);
     }
-    .swatch.auto {
-      background: conic-gradient(from 45deg, #e5484d, #e59a3c, #4cc38a, #5ac8fa, #3b82f6, #a78bfa, #e5484d);
-    }
-    .swatch[data-accent="#0a84ff"] { background: #0a84ff; }
-    .swatch[data-accent="#5ac8fa"] { background: #5ac8fa; }
-    .swatch[data-accent="#bf5af2"] { background: #bf5af2; }
-    .swatch[data-accent="#ff375f"] { background: #ff375f; }
-    .swatch[data-accent="#ff9f0a"] { background: #ff9f0a; }
-    .swatch[data-accent="#30d158"] { background: #30d158; }
-    .swatch[data-accent="#f5f5f7"] { background: #f5f5f7; }
+    .swatch.auto { background: conic-gradient(from 45deg, #f09a36, #45c486, #4c82f7, #d96b43, #f09a36); }
+    .swatch[data-accent="#f09a36"] { background: #f09a36; }
+    .swatch[data-accent="#8c98a8"] { background: #8c98a8; }
+    .swatch[data-accent="#45c486"] { background: #45c486; }
+    .swatch[data-accent="#4c82f7"] { background: #4c82f7; }
+    .swatch[data-accent="#d96b43"] { background: #d96b43; }
+    .swatch[data-accent="#f2f2f4"] { background: #f2f2f4; }
 
     .kbtn {
       flex: none;
-      height: 28px;
+      height: 27px;
       padding: 0 10px;
       border: 1px solid var(--line-strong);
       border-radius: 6px;
@@ -160,52 +247,72 @@
       box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.35);
       color: var(--fg);
       font-family: var(--font-mono);
-      font-size: 12px;
-      line-height: 16px;
+      font-size: 11.5px;
       font-weight: 500;
-      font-variant-numeric: tabular-nums;
       cursor: pointer;
-      transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease), transform 140ms var(--ease);
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease), transform 110ms var(--ease);
     }
-    .kbtn:hover { background: #2c2c30; border-color: rgba(237, 237, 237, 0.22); }
+    .kbtn:hover { background: #2a2a32; }
     .kbtn:active { transform: scale(0.97); }
-    .kbtn.rec { border-color: var(--on); color: var(--on); background: rgba(59, 130, 246, 0.12); }
-    .kbtn.err { border-color: var(--warn); color: var(--warn); background: rgba(229, 154, 60, 0.12); }
+    .kbtn.rec { border-color: var(--on); color: var(--on); background: rgba(240, 154, 54, 0.12); }
+    .kbtn.err { border-color: var(--danger); color: var(--danger); background: rgba(229, 77, 77, 0.12); }
 
     .actbtn {
       flex: none;
-      height: 32px;
+      height: 30px;
       padding: 0 12px;
       border: 1px solid var(--line-strong);
       border-radius: 8px;
       background: var(--raised);
       color: var(--fg);
-      font-size: 13px;
-      line-height: 20px;
+      font-size: 12.5px;
       font-weight: 500;
       cursor: pointer;
-      transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease), transform 140ms var(--ease);
+      transition: background-color 140ms var(--ease), transform 110ms var(--ease);
     }
-    .actbtn:hover { background: #2c2c30; }
+    .actbtn:hover { background: #2a2a32; }
     .actbtn:active { transform: scale(0.97); }
-    .actbtn.accent {
-      border-color: transparent;
-      background: var(--fg);
-      color: #141415;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
-    }
-    .actbtn.accent:hover { background: #ffffff; color: #0f0f10; }
-    .actbtn.danger:hover { border-color: rgba(229, 72, 77, 0.36); color: var(--danger); background: rgba(229, 72, 77, 0.14); }
+    .actbtn.accent { border-color: transparent; background: var(--fg); color: #0c0c0e; }
+    .actbtn.danger:hover { border-color: rgba(229, 77, 77, 0.36); color: var(--danger); background: rgba(229, 77, 77, 0.14); }
 
-    footer { flex: none; padding: 12px 16px; font-size: 12px; line-height: 16px; color: var(--dim); display: flex; justify-content: space-between; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+    /* Diagnostics Grid */
+    .diag-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 10px 12px 12px;
+    }
+    .diag-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      font-size: 11.5px;
+      color: var(--fg-secondary);
+    }
+    .diag-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--off);
+      flex: none;
+    }
+    .diag-dot.ok { background: var(--green); box-shadow: 0 0 6px rgba(69, 196, 134, 0.5); }
+
+    footer { flex: none; padding: 10px 16px; font-size: 11.5px; color: var(--dim); display: flex; justify-content: space-between; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
   </style>
 </head>
 <body>
   <header data-tauri-drag-region>
     <span class="logo" data-tauri-drag-region></span>
     <h1 data-tauri-drag-region>Dynamic Island</h1>
+    <span class="ver-pill" id="verTop">v1.0.0</span>
     <button class="close" id="close" type="button" aria-label="Закрыть">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
     </button>
   </header>
 
@@ -217,36 +324,62 @@
   </nav>
 
   <main>
+    <!-- ВКЛАДКА 1: ОФОРМЛЕНИЕ -->
     <div class="pane active" data-pane="look">
+      <!-- Интерактивное Live-превью пружины и материала -->
+      <div class="preview-stage" id="previewStage">
+        <div class="pv-island" id="pvIsland" data-bg="graphite" data-bd="subtle">
+          <div class="pv-left">
+            <span class="pv-art"></span>
+            <span class="pv-title">Midnight City</span>
+          </div>
+          <span class="pv-eq"><i></i><i></i><i></i><i></i></span>
+        </div>
+        <span class="pv-hint" data-i18n="s_preview_hint">Клик по превью проверяет физику пружины</span>
+      </div>
+
+      <section>
+        <h2 data-i18n="s_profiles">Быстрые профили</h2>
+        <div class="card">
+          <div class="row compact">
+            <div class="txt"><div class="d" data-i18n="s_profiles_d">Готовые комбинации внешнего вида и поведения в 1 клик</div></div>
+          </div>
+          <div class="profiles">
+            <button type="button" class="prof-btn" data-profile="studio" data-i18n="prof_studio">Студия</button>
+            <button type="button" class="prof-btn" data-profile="minimal" data-i18n="prof_minimal">Минималист</button>
+            <button type="button" class="prof-btn" data-profile="gamer" data-i18n="prof_gamer">Игровой</button>
+          </div>
+        </div>
+      </section>
+
       <section>
         <div class="card">
           <div class="row compact">
-            <div class="txt"><div class="t" data-i18n="s_accent">Акцентный цвет</div><div class="d" data-i18n="s_accent_d">Автоподбор под обложку трека или свой фирменный оттенок</div></div>
+            <div class="txt"><div class="t" data-i18n="s_backdrop">Материал корпуса</div></div>
           </div>
-          <div class="swatches" id="accentSwatches" role="group">
-            <button type="button" class="swatch auto" data-accent="auto" title="Auto"></button>
-            <button type="button" class="swatch" data-accent="#0a84ff" title="Blue"></button>
-            <button type="button" class="swatch" data-accent="#5ac8fa" title="Cyan"></button>
-            <button type="button" class="swatch" data-accent="#bf5af2" title="Purple"></button>
-            <button type="button" class="swatch" data-accent="#ff375f" title="Pink"></button>
-            <button type="button" class="swatch" data-accent="#ff9f0a" title="Amber"></button>
-            <button type="button" class="swatch" data-accent="#30d158" title="Green"></button>
-            <button type="button" class="swatch" data-accent="#f5f5f7" title="White"></button>
-          </div>
-
-          <div class="row compact">
-            <div class="txt"><div class="t" data-i18n="s_backdrop">Материал фона</div></div>
-          </div>
-          <div class="seg" data-seg="backdrop" data-default="oled" role="group">
+          <div class="seg five" data-seg="backdrop" data-default="graphite" role="group">
             <span class="pill"></span>
-            <button type="button" data-v="oled" data-i18n="s_bg_oled">OLED Чёрный</button>
             <button type="button" data-v="graphite" data-i18n="s_bg_graphite">Графит</button>
+            <button type="button" data-v="oled" data-i18n="s_bg_oled">OLED</button>
+            <button type="button" data-v="aluminum" data-i18n="s_bg_aluminum">Алюминий</button>
+            <button type="button" data-v="auto" data-i18n="s_bg_auto">Авто</button>
             <button type="button" data-v="glass" data-i18n="s_bg_glass">Стекло</button>
           </div>
 
           <div class="row compact">
-            <div class="txt"><div class="t" data-i18n="s_border">Стиль обводки</div></div>
+            <div class="txt"><div class="t" data-i18n="s_accent">Акцентный цвет</div><div class="d" data-i18n="s_accent_d">Автоподбор под обложку или аппаратный оттенок</div></div>
           </div>
+          <div class="swatches" id="accentSwatches" role="group">
+            <button type="button" class="swatch auto" data-accent="auto" title="Auto"></button>
+            <button type="button" class="swatch" data-accent="#f09a36" title="Amber"></button>
+            <button type="button" class="swatch" data-accent="#8c98a8" title="Titanium"></button>
+            <button type="button" class="swatch" data-accent="#45c486" title="Sage"></button>
+            <button type="button" class="swatch" data-accent="#4c82f7" title="Cobalt"></button>
+            <button type="button" class="swatch" data-accent="#d96b43" title="Terracotta"></button>
+            <button type="button" class="swatch" data-accent="#f2f2f4" title="Monochrome"></button>
+          </div>
+
+          <div class="row compact"><div class="txt"><div class="t" data-i18n="s_border">Стиль обводки</div></div></div>
           <div class="seg" data-seg="border_style" data-default="subtle" role="group">
             <span class="pill"></span>
             <button type="button" data-v="subtle" data-i18n="s_border_subtle">Тонкая</button>
@@ -254,9 +387,7 @@
             <button type="button" data-v="none" data-i18n="s_border_none">Без рамки</button>
           </div>
 
-          <div class="row compact">
-            <div class="txt"><div class="t" data-i18n="s_scale">Масштаб острова</div></div>
-          </div>
+          <div class="row compact"><div class="txt"><div class="t" data-i18n="s_scale">Масштаб острова</div></div></div>
           <div class="seg" data-seg="ui_scale" data-type="num" data-default="100" role="group">
             <span class="pill"></span>
             <button type="button" data-v="90">90%</button>
@@ -264,87 +395,7 @@
             <button type="button" data-v="110">110%</button>
           </div>
 
-          <div class="row compact">
-            <div class="txt"><div class="t" data-i18n="s_idle">Вид в свёрнутом покое</div><div class="d" data-i18n="s_idle_d">Что показывать, когда нет активной музыки и таймера</div></div>
-          </div>
-          <div class="seg" data-seg="idle_style" data-default="pill" role="group">
-            <span class="pill"></span>
-            <button type="button" data-v="pill" data-i18n="s_idle_pill">Пилюля</button>
-            <button type="button" data-v="clock" data-i18n="s_idle_clock">Мини-часы</button>
-            <button type="button" data-v="hidden" data-i18n="s_idle_hidden">Скрывать</button>
-          </div>
-
-          <label class="row" for="clock_24h">
-            <div class="txt"><div class="t" data-i18n="s_clock_24h">24-часовой формат времени</div></div>
-            <span class="sw"><input type="checkbox" id="clock_24h" data-key="clock_24h"><span></span></span>
-          </label>
-          <label class="row" for="clock_seconds">
-            <div class="txt"><div class="t" data-i18n="s_clock_sec">Показывать секунды на часах</div></div>
-            <span class="sw"><input type="checkbox" id="clock_seconds" data-key="clock_seconds"><span></span></span>
-          </label>
-        </div>
-      </section>
-    </div>
-
-    <div class="pane" data-pane="behavior">
-      <section>
-        <div class="card">
-          <label class="row" for="capsule_only">
-            <div class="txt"><div class="t" data-i18n="s_capsule_only">Режим «Просто капсула»</div><div class="d" data-i18n="s_capsule_only_d">Компактная click-through капсула без раскрытий и всплывающих окон (Ctrl+Alt+M)</div></div>
-            <span class="sw"><input type="checkbox" id="capsule_only" data-key="capsule_only"><span></span></span>
-          </label>
-
-          <div class="row compact">
-            <div class="txt"><div class="t" data-i18n="s_cap_size">Размер мини-плеера</div><div class="d" data-i18n="s_cap_size_d">Ширина и высота свёрнутого плеера (не влияет на обычную капсулу)</div></div>
-          </div>
-          <div class="seg" data-seg="capsule_size" data-default="normal" role="group">
-            <span class="pill"></span>
-            <button type="button" data-v="compact" data-i18n="s_cap_compact">Компактный</button>
-            <button type="button" data-v="normal" data-i18n="s_cap_normal">Обычный</button>
-            <button type="button" data-v="large" data-i18n="s_cap_large">Крупный</button>
-          </div>
-
-          <label class="row" for="capsule_media">
-            <div class="txt"><div class="t" data-i18n="s_cap_media">Мини-плеер в «Просто капсуле»</div><div class="d" data-i18n="s_cap_media_d">Показывать обложку и эквалайзер, когда играет музыка</div></div>
-            <span class="sw"><input type="checkbox" id="capsule_media" data-key="capsule_media"><span></span></span>
-          </label>
-          <label class="row" for="capsule_timer">
-            <div class="txt"><div class="t" data-i18n="s_cap_timer">Мини-таймер в «Просто капсуле»</div></div>
-            <span class="sw"><input type="checkbox" id="capsule_timer" data-key="capsule_timer"><span></span></span>
-          </label>
-          <label class="row" for="capsule_clock">
-            <div class="txt"><div class="t" data-i18n="s_cap_clock">Часы в «Просто капсуле»</div><div class="d" data-i18n="s_cap_clock_d">Показывать время в покое, чтобы капсула не была пустой</div></div>
-            <span class="sw"><input type="checkbox" id="capsule_clock" data-key="capsule_clock"><span></span></span>
-          </label>
-
-          <div class="row compact">
-            <div class="txt"><div class="t" data-i18n="s_over_max">Над развёрнутыми окнами</div><div class="d" data-i18n="s_over_max_d">Как выглядит свёрнутый остров, когда окно развёрнуто на весь экран</div></div>
-          </div>
-          <div class="seg" data-seg="over_maximized" data-default="sliver" role="group">
-            <span class="pill"></span>
-            <button type="button" data-v="sliver" data-i18n="s_om_sliver">Полоска</button>
-            <button type="button" data-v="pill" data-i18n="s_om_pill">Капсула</button>
-            <button type="button" data-v="hide" data-i18n="s_om_hide">Скрывать</button>
-          </div>
-
-          <div class="row compact">
-            <div class="txt"><div class="t" data-i18n="s_expand">Способ раскрытия</div><div class="d" data-i18n="s_expand_d">Как открывать остров с рабочего стола</div></div>
-          </div>
-          <div class="seg" data-seg="expand_mode" data-default="hover" role="group">
-            <span class="pill"></span>
-            <button type="button" data-v="hover" data-i18n="s_exp_hover">Наведение</button>
-            <button type="button" data-v="click" data-i18n="s_exp_click">По клику</button>
-            <button type="button" data-v="hotkey" data-i18n="s_exp_hotkey">Хоткей</button>
-          </div>
-
-          <label class="row" for="animations">
-            <div class="txt"><div class="t" data-i18n="s_animations">Анимации</div><div class="d" data-i18n="s_animations_d">Плавное раскрытие и смена экранов. Работают, даже если анимации Windows выключены</div></div>
-            <span class="sw"><input type="checkbox" id="animations" data-key="animations"><span></span></span>
-          </label>
-
-          <div class="row compact">
-            <div class="txt"><div class="t" data-i18n="s_spring">Характер пружины</div></div>
-          </div>
+          <div class="row compact"><div class="txt"><div class="t" data-i18n="s_spring">Характер пружины</div></div></div>
           <div class="seg four" data-seg="spring_preset" data-default="normal" role="group">
             <span class="pill"></span>
             <button type="button" data-v="soft" data-i18n="s_sp_soft">Мягкая</button>
@@ -352,154 +403,149 @@
             <button type="button" data-v="bouncy" data-i18n="s_sp_bouncy">Упругая</button>
             <button type="button" data-v="snappy" data-i18n="s_sp_snappy">Резкая</button>
           </div>
+        </div>
+      </section>
 
-          <div class="row compact">
-            <div class="txt"><div class="t" data-i18n="s_monitor">Экран</div><div class="d" data-i18n="s_monitor_d">На каком мониторе показывать остров</div></div>
+      <section>
+        <div class="card">
+          <div class="row compact"><div class="txt"><div class="t" data-i18n="s_idle">Вид в свёрнутом покое</div><div class="d" data-i18n="s_idle_d">Что показывать без музыки и таймера</div></div></div>
+          <div class="seg" data-seg="idle_style" data-default="pill" role="group">
+            <span class="pill"></span>
+            <button type="button" data-v="pill" data-i18n="s_idle_pill">Пилюля</button>
+            <button type="button" data-v="clock" data-i18n="s_idle_clock">Мини-часы</button>
+            <button type="button" data-v="hidden" data-i18n="s_idle_hidden">Скрывать</button>
           </div>
+          <div class="row compact"><div class="txt"><div class="t" data-i18n="s_cap_size">Размер мини-плеера</div></div></div>
+          <div class="seg" data-seg="capsule_size" data-default="normal" role="group">
+            <span class="pill"></span>
+            <button type="button" data-v="compact" data-i18n="s_cap_compact">Компактный</button>
+            <button type="button" data-v="normal" data-i18n="s_cap_normal">Обычный</button>
+            <button type="button" data-v="large" data-i18n="s_cap_large">Крупный</button>
+          </div>
+          <label class="row"><div class="txt"><div class="t" data-i18n="s_clock_24h">24-часовой формат времени</div></div><span class="sw"><input type="checkbox" data-key="clock_24h"><span></span></span></label>
+          <label class="row"><div class="txt"><div class="t" data-i18n="s_clock_sec">Показывать секунды на часах</div></div><span class="sw"><input type="checkbox" data-key="clock_seconds"><span></span></span></label>
+        </div>
+      </section>
+    </div>
+
+    <!-- ВКЛАДКА 2: ПОВЕДЕНИЕ -->
+    <div class="pane" data-pane="behavior">
+      <section>
+        <div class="card">
+          <div class="row compact"><div class="txt"><div class="t" data-i18n="s_expand">Способ раскрытия</div><div class="d" data-i18n="s_expand_d">Как открывать остров с рабочего стола</div></div></div>
+          <div class="seg" data-seg="expand_mode" data-default="hover" role="group">
+            <span class="pill"></span>
+            <button type="button" data-v="hover" data-i18n="s_exp_hover">Наведение</button>
+            <button type="button" data-v="click" data-i18n="s_exp_click">По клику</button>
+            <button type="button" data-v="hotkey" data-i18n="s_exp_hotkey">Хоткей</button>
+          </div>
+          <div class="row compact"><div class="txt"><div class="t" data-i18n="s_over_max">Над развёрнутыми окнами</div><div class="d" data-i18n="s_over_max_d">Поведение поверх браузеров и развёрнутых окон</div></div></div>
+          <div class="seg" data-seg="over_maximized" data-default="sliver" role="group">
+            <span class="pill"></span>
+            <button type="button" data-v="sliver" data-i18n="s_om_sliver">Полоска</button>
+            <button type="button" data-v="pill" data-i18n="s_om_pill">Капсула</button>
+            <button type="button" data-v="hide" data-i18n="s_om_hide">Скрывать</button>
+          </div>
+          <label class="row">
+            <div class="txt"><div class="t" data-i18n="s_edge_push">Упор в верхний край</div><div class="d" data-i18n="s_edge_push_d">Над развёрнутым окном раскрываться, только когда курсор упёрся в самый край (y = 0)</div></div>
+            <span class="sw"><input type="checkbox" data-key="edge_push"><span></span></span>
+          </label>
+          <div class="row compact"><div class="txt"><div class="t" data-i18n="s_dwell">Задержка раскрытия</div></div></div>
+          <div class="seg" data-seg="dwell_ms" data-type="num" data-default="450" role="group">
+            <span class="pill"></span>
+            <button type="button" data-v="220" data-i18n="s_fast">Быстро</button>
+            <button type="button" data-v="450" data-i18n="s_normal">Обычно</button>
+            <button type="button" data-v="750" data-i18n="s_slow">Медленно</button>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="card">
+          <div class="row compact"><div class="txt"><div class="t" data-i18n="s_monitor">Экран</div></div></div>
           <div class="seg two" data-seg="monitor_mode" data-default="primary" role="group">
             <span class="pill"></span>
             <button type="button" data-v="primary" data-i18n="s_mon_primary">Основной</button>
             <button type="button" data-v="cursor" data-i18n="s_mon_cursor">За курсором</button>
           </div>
-
-          <div class="row compact">
-            <div class="txt"><div class="t" data-i18n="s_align">Положение по горизонтали</div></div>
-          </div>
+          <div class="row compact"><div class="txt"><div class="t" data-i18n="s_align">Положение по горизонтали</div></div></div>
           <div class="seg" data-seg="align" data-default="center" role="group">
             <span class="pill"></span>
             <button type="button" data-v="left" data-i18n="s_align_left">Слева</button>
             <button type="button" data-v="center" data-i18n="s_align_center">По центру</button>
             <button type="button" data-v="right" data-i18n="s_align_right">Справа</button>
           </div>
-
-          <div class="row compact">
-            <div class="txt"><div class="t" data-i18n="s_top_margin">Отступ от верха экрана</div></div>
-          </div>
-          <div class="seg four" data-seg="top_margin" data-type="num" data-default="6" role="group">
+          <div class="row compact"><div class="txt"><div class="t" data-i18n="s_top_margin">Отступ от верха экрана</div></div></div>
+          <div class="seg" data-seg="top_margin" data-type="num" data-default="6" role="group">
             <span class="pill"></span>
-            <button type="button" data-v="0">0 px</button>
+            <button type="button" data-v="2">2 px</button>
             <button type="button" data-v="6">6 px</button>
-            <button type="button" data-v="14">14 px</button>
-            <button type="button" data-v="22">22 px</button>
+            <button type="button" data-v="12">12 px</button>
           </div>
-
-          <div class="row compact">
-            <div class="txt"><div class="t" data-i18n="s_dwell">Задержка над вкладками</div><div class="d" data-i18n="s_dwell_d">Сколько держать курсор на полоске над развёрнутым окном</div></div>
-          </div>
-          <div class="seg" data-seg="dwell_ms" data-type="num" data-default="450" role="group">
-            <span class="pill"></span>
-            <button type="button" data-v="250" data-i18n="s_fast">Быстро</button>
-            <button type="button" data-v="450" data-i18n="s_normal">Обычно</button>
-            <button type="button" data-v="750" data-i18n="s_slow">Медленно</button>
-          </div>
-
-          <label class="row" for="wheel_collapsed">
-            <div class="txt"><div class="t" data-i18n="s_wheel">Колёсико по свёрнутому острову</div><div class="d" data-i18n="s_wheel_d">Менять громкость прокруткой, когда под островом нет окна</div></div>
-            <span class="sw"><input type="checkbox" id="wheel_collapsed" data-key="wheel_collapsed"><span></span></span>
-          </label>
+          <label class="row"><div class="txt"><div class="t" data-i18n="s_wheel">Колёсико по свёрнутому острову</div><div class="d" data-i18n="s_wheel_d">Менять громкость прокруткой в покое</div></div><span class="sw"><input type="checkbox" data-key="wheel_collapsed"><span></span></span></label>
+          <label class="row"><div class="txt"><div class="t" data-i18n="s_capsule_only">Режим «Просто капсула»</div><div class="d" data-i18n="s_capsule_only_d">Click-through капсула без раскрытий (Ctrl+Alt+M)</div></div><span class="sw"><input type="checkbox" data-key="capsule_only"><span></span></span></label>
+          <label class="row"><div class="txt"><div class="t" data-i18n="s_animations">Анимации</div><div class="d" data-i18n="s_animations_d">Пружинная физика 60–240 FPS</div></div><span class="sw"><input type="checkbox" data-key="animations"><span></span></span></label>
         </div>
       </section>
     </div>
 
+    <!-- ВКЛАДКА 3: ФУНКЦИИ -->
     <div class="pane" data-pane="modules">
-      <section>
-        <h2 data-i18n="s_timer">Таймер</h2>
-        <div class="card">
-          <div class="row compact">
-            <div class="txt"><div class="t" data-i18n="s_pomo_work">Длительность Помодоро</div></div>
-          </div>
-          <div class="seg four" data-seg="pomo_work_min" data-type="num" data-default="25" role="group">
-            <span class="pill"></span>
-            <button type="button" data-v="15">15</button>
-            <button type="button" data-v="25">25</button>
-            <button type="button" data-v="45">45</button>
-            <button type="button" data-v="50">50</button>
-          </div>
-
-          <div class="row compact">
-            <div class="txt"><div class="t" data-i18n="s_pomo_break">Длительность перерыва</div></div>
-          </div>
-          <div class="seg" data-seg="pomo_break_min" data-type="num" data-default="5" role="group">
-            <span class="pill"></span>
-            <button type="button" data-v="5">5</button>
-            <button type="button" data-v="10">10</button>
-            <button type="button" data-v="15">15</button>
-          </div>
-
-          <label class="row" for="sounds">
-            <div class="txt"><div class="t" data-i18n="s_sounds">Звук в конце</div><div class="d" data-i18n="s_sounds_d">Короткий сигнал, когда таймер или помодоро закончились</div></div>
-            <span class="sw"><input type="checkbox" id="sounds" data-key="sounds"><span></span></span>
-          </label>
-          <div class="row compact">
-            <div class="txt"><div class="t" data-i18n="s_sound_vol">Громкость сигнала</div></div>
-          </div>
-          <div class="seg" data-seg="sound_volume" data-type="num" data-default="70" role="group">
-            <span class="pill"></span>
-            <button type="button" data-v="25" data-i18n="s_vol_low">Тихо</button>
-            <button type="button" data-v="70" data-i18n="s_vol_mid">Обычно</button>
-            <button type="button" data-v="100" data-i18n="s_vol_high">Громко</button>
-          </div>
-          <label class="row" for="quiet_pomo">
-            <div class="txt"><div class="t" data-i18n="s_quiet_pomo">Тихий режим в помодоро</div><div class="d" data-i18n="s_quiet_pomo_d">Скрывать мелкие всплывающие тосты во время фокуса</div></div>
-            <span class="sw"><input type="checkbox" id="quiet_pomo" data-key="quiet_pomo"><span></span></span>
-          </label>
-          <div class="row">
-            <div class="txt"><div class="t" data-i18n="s_pomo_stats">Статистика помодоро</div><div class="d" id="pomoStats">Сегодня: 0 · За 7 дней: 0 · Серия: 0 дн.</div></div>
-          </div>
-        </div>
-      </section>
-
       <section>
         <h2 data-i18n="s_show">Что показывать</h2>
         <div class="card">
-          <label class="row" for="devices">
-            <div class="txt"><div class="t" data-i18n="s_devices">Наушники и колонки</div><div class="d" data-i18n="s_devices_d">Название и заряд при подключении</div></div>
-            <span class="sw"><input type="checkbox" id="devices" data-key="devices"><span></span></span>
-          </label>
-          <label class="row" for="clipboard">
-            <div class="txt"><div class="t" data-i18n="s_clipboard">Скопированное</div><div class="d" data-i18n="s_clipboard_d">Текст и скриншоты в ОЗУ. Пароли из менеджеров не показываются</div></div>
-            <span class="sw"><input type="checkbox" id="clipboard" data-key="clipboard"><span></span></span>
-          </label>
-          <label class="row" for="privacy">
-            <div class="txt"><div class="t" data-i18n="s_privacy">Микрофон и камера</div><div class="d" data-i18n="s_privacy_d">Точка рядом с островом, когда их кто-то использует</div></div>
-            <span class="sw"><input type="checkbox" id="privacy" data-key="privacy"><span></span></span>
-          </label>
-          <label class="row" for="keyboard">
-            <div class="txt"><div class="t" data-i18n="s_keyboard">Раскладка и Caps Lock</div><div class="d" data-i18n="s_keyboard_d">Коротко показывает «РУ» или «EN», когда вы переключаете язык</div></div>
-            <span class="sw"><input type="checkbox" id="keyboard" data-key="keyboard"><span></span></span>
-          </label>
-          <label class="row" for="hide_paused">
-            <div class="txt"><div class="t" data-i18n="s_hide_paused">Сворачивать долгую паузу</div><div class="d" data-i18n="s_hide_paused_d">Если музыка стоит на паузе больше трёх минут, остров прячет обложку</div></div>
-            <span class="sw"><input type="checkbox" id="hide_paused" data-key="hide_paused"><span></span></span>
-          </label>
-          <label class="row" for="sysload">
-            <div class="txt"><div class="t" data-i18n="s_sysload">Загрузка системы</div><div class="d" data-i18n="s_sysload_d">Процессор и память при наведении</div></div>
-            <span class="sw"><input type="checkbox" id="sysload" data-key="sysload"><span></span></span>
-          </label>
-          <label class="row" for="dnd">
-            <div class="txt"><div class="t" data-i18n="s_dnd">Тихий режим (Не беспокоить)</div><div class="d" data-i18n="s_dnd_d">Постоянно скрывать мелкие всплывающие подсказки</div></div>
-            <span class="sw"><input type="checkbox" id="dnd" data-key="dnd"><span></span></span>
-          </label>
+          <label class="row"><div class="txt"><div class="t" data-i18n="s_devices">Наушники и колонки</div><div class="d" data-i18n="s_devices_d">Название и заряд при подключении</div></div><span class="sw"><input type="checkbox" data-key="devices"><span></span></span></label>
+          <label class="row"><div class="txt"><div class="t" data-i18n="s_clipboard">Скопированное</div><div class="d" data-i18n="s_clipboard_d">Пароли из менеджеров игнорируются</div></div><span class="sw"><input type="checkbox" data-key="clipboard"><span></span></span></label>
+          <label class="row"><div class="txt"><div class="t" data-i18n="s_privacy">Микрофон и камера</div><div class="d" data-i18n="s_privacy_d">Индикаторные LED при использовании</div></div><span class="sw"><input type="checkbox" data-key="privacy"><span></span></span></label>
+          <label class="row"><div class="txt"><div class="t" data-i18n="s_keyboard">Раскладка и Caps Lock</div><div class="d" data-i18n="s_keyboard_d">Физический кейкап при смене языка</div></div><span class="sw"><input type="checkbox" data-key="keyboard"><span></span></span></label>
+          <label class="row"><div class="txt"><div class="t" data-i18n="s_hide_paused">Сворачивать долгую паузу</div><div class="d" data-i18n="s_hide_paused_d">Прятать обложку после 3 минут паузы</div></div><span class="sw"><input type="checkbox" data-key="hide_paused"><span></span></span></label>
+          <label class="row"><div class="txt"><div class="t" data-i18n="s_sysload">Загрузка системы</div><div class="d" data-i18n="s_sysload_d">LED-шкалы ЦП, ОЗУ и скорости сети</div></div><span class="sw"><input type="checkbox" data-key="sysload"><span></span></span></label>
+        </div>
+      </section>
+
+      <section>
+        <h2 data-i18n="s_timer">Таймер и Помодоро</h2>
+        <div class="card">
+          <div class="row compact"><div class="txt"><div class="t" data-i18n="s_pomo_work">Длительность Помодоро</div></div></div>
+          <div class="seg" data-seg="pomo_work_min" data-type="num" data-default="25" role="group">
+            <span class="pill"></span>
+            <button type="button" data-v="20">20 мин</button>
+            <button type="button" data-v="25">25 мин</button>
+            <button type="button" data-v="45">45 мин</button>
+          </div>
+          <div class="row compact"><div class="txt"><div class="t" data-i18n="s_pomo_break">Длительность перерыва</div></div></div>
+          <div class="seg" data-seg="pomo_break_min" data-type="num" data-default="5" role="group">
+            <span class="pill"></span>
+            <button type="button" data-v="5">5 мин</button>
+            <button type="button" data-v="10">10 мин</button>
+            <button type="button" data-v="15">15 мин</button>
+          </div>
+          <div class="row compact"><div class="txt"><div class="t" data-i18n="s_end_action">Действие по окончании таймера</div><div class="d" data-i18n="s_end_action_d">Сигнал, тихое завершение или сон ПК</div></div></div>
+          <div class="seg" data-seg="timer_end_action" data-default="sound" role="group">
+            <span class="pill"></span>
+            <button type="button" data-v="sound" data-i18n="end_sound">Звук</button>
+            <button type="button" data-v="silent" data-i18n="end_silent">Тихо</button>
+            <button type="button" data-v="sleep" data-i18n="end_sleep">Сон ПК</button>
+          </div>
+          <label class="row"><div class="txt"><div class="t" data-i18n="s_quiet_pomo">Тихий режим в помодоро</div></div><span class="sw"><input type="checkbox" data-key="quiet_pomo"><span></span></span></label>
+          <label class="row"><div class="txt"><div class="t" data-i18n="s_dnd">Тихий режим (Не беспокоить)</div></div><span class="sw"><input type="checkbox" data-key="dnd"><span></span></span></label>
+          <div class="row"><div class="txt"><div class="t" data-i18n="s_pomo_stats">Статистика помодоро</div><div class="d" id="pomoStats"></div></div></div>
         </div>
       </section>
     </div>
 
+    <!-- ВКЛАДКА 4: СИСТЕМА -->
     <div class="pane" data-pane="system">
       <section>
-        <h2 data-i18n="s_general">Основное</h2>
+        <h2 data-i18n="s_diag">Диагностика модулей</h2>
         <div class="card">
-          <label class="row" for="autostart">
-            <div class="txt"><div class="t" data-i18n="s_autostart">Запускать вместе с Windows</div><div class="d" data-i18n="s_autostart_d">Остров появится сразу после входа в систему</div></div>
-            <span class="sw"><input type="checkbox" id="autostart" data-key="autostart"><span></span></span>
-          </label>
-          <div class="row compact">
-            <div class="txt"><div class="t" data-i18n="s_lang">Язык интерфейса</div></div>
-          </div>
-          <div class="seg" data-seg="lang" data-default="auto" role="group">
-            <span class="pill"></span>
-            <button type="button" data-v="auto" data-i18n="s_lang_auto">Авто</button>
-            <button type="button" data-v="ru">Русский</button>
-            <button type="button" data-v="en">English</button>
+          <div class="diag-grid" id="diagGrid">
+            <div class="diag-item"><span data-i18n="s_diag_gsmtc">Медиа (GSMTC)</span><i class="diag-dot" id="dgGsmtc"></i></div>
+            <div class="diag-item"><span data-i18n="s_diag_wasapi">Звук (WASAPI)</span><i class="diag-dot" id="dgWasapi"></i></div>
+            <div class="diag-item"><span data-i18n="s_diag_bright">Яркость (LCD/DDC)</span><i class="diag-dot" id="dgBright"></i></div>
+            <div class="diag-item"><span data-i18n="s_diag_bt">Заряд Bluetooth</span><i class="diag-dot" id="dgBt"></i></div>
+            <div class="diag-item"><span data-i18n="s_diag_ipc">Шина Kova IPC</span><i class="diag-dot" id="dgIpc"></i></div>
+            <div class="diag-item"><span data-i18n="s_diag_hk">Горячие клавиши</span><i class="diag-dot" id="dgHk"></i></div>
           </div>
         </div>
       </section>
@@ -507,56 +553,31 @@
       <section>
         <h2 data-i18n="s_hotkeys">Горячие клавиши</h2>
         <div class="card">
-          <label class="row" for="hotkeys">
-            <div class="txt"><div class="t" data-i18n="s_hotkeys">Горячие клавиши</div><div class="d" data-i18n="s_hotkeys_d">Глобальные сочетания для быстрого доступа</div></div>
-            <span class="sw"><input type="checkbox" id="hotkeys" data-key="hotkeys"><span></span></span>
-          </label>
-          <div class="row">
-            <div class="txt"><div class="t" data-i18n="s_hk_toggle">Открыть / свернуть остров</div></div>
-            <button type="button" class="kbtn" data-hk="hotkey_toggle">Ctrl+Alt+I</button>
-          </div>
-          <div class="row">
-            <div class="txt"><div class="t" data-i18n="s_hk_timer">Старт помодоро / пауза</div></div>
-            <button type="button" class="kbtn" data-hk="hotkey_timer">Ctrl+Alt+T</button>
-          </div>
-          <div class="row">
-            <div class="txt"><div class="t" data-i18n="s_hk_capsule">Режим «Просто капсула»</div></div>
-            <button type="button" class="kbtn" data-hk="hotkey_capsule">Ctrl+Alt+M</button>
-          </div>
-          <div class="row">
-            <div class="txt"><div class="t" data-i18n="s_hk_mic">Выключить / включить микрофон</div></div>
-            <button type="button" class="kbtn" data-hk="hotkey_mic">Ctrl+Alt+N</button>
-          </div>
+          <label class="row"><div class="txt"><div class="t" data-i18n="s_hotkeys">Горячие клавиши</div><div class="d" data-i18n="s_hotkeys_d">Глобальные сочетания Windows</div></div><span class="sw"><input type="checkbox" data-key="hotkeys"><span></span></span></label>
+          <div class="row"><div class="txt"><div class="t" data-i18n="s_hk_toggle">Открыть / свернуть остров</div></div><button type="button" class="kbtn" data-hk="hotkey_toggle">Ctrl+Alt+I</button></div>
+          <div class="row"><div class="txt"><div class="t" data-i18n="s_hk_timer">Старт помодоро / пауза</div></div><button type="button" class="kbtn" data-hk="hotkey_timer">Ctrl+Alt+T</button></div>
+          <div class="row"><div class="txt"><div class="t" data-i18n="s_hk_capsule">Режим «Просто капсула»</div></div><button type="button" class="kbtn" data-hk="hotkey_capsule">Ctrl+Alt+M</button></div>
+          <div class="row"><div class="txt"><div class="t" data-i18n="s_hk_mic">Выключить / включить микрофон</div></div><button type="button" class="kbtn" data-hk="hotkey_mic">Ctrl+Alt+N</button></div>
         </div>
       </section>
 
       <section>
-        <h2 data-i18n="s_gestures">Жесты и подсказки</h2>
+        <h2 data-i18n="s_general">Основное</h2>
         <div class="card">
-          <div class="row">
-            <div class="txt">
-              <div class="t" data-i18n="s_gest_audio">Звук и яркость</div>
-              <div class="d" data-i18n="s_gest_audio_d">Колёсико над островом — громкость · Shift + колёсико — яркость · СКМ — Mute</div>
-            </div>
+          <label class="row"><div class="txt"><div class="t" data-i18n="s_autostart">Запускать вместе с Windows</div><div class="d" data-i18n="s_autostart_d">Остров появится сразу после входа</div></div><span class="sw"><input type="checkbox" data-key="autostart"><span></span></span></label>
+          <div class="row compact"><div class="txt"><div class="t" data-i18n="s_lang">Язык интерфейса</div></div></div>
+          <div class="seg" data-seg="lang" data-default="auto" role="group">
+            <span class="pill"></span>
+            <button type="button" data-v="auto" data-i18n="s_lang_auto">Авто</button>
+            <button type="button" data-v="ru">Русский</button>
+            <button type="button" data-v="en">English</button>
           </div>
-          <div class="row">
-            <div class="txt">
-              <div class="t" data-i18n="s_gest_media">Музыка и полка</div>
-              <div class="d" data-i18n="s_gest_media_d">Двойной клик по обложке — пауза · свайп двумя пальцами — трек · Esc — закрыть</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section>
-        <h2 data-i18n="s_updates">Обновления</h2>
-        <div class="card">
           <div class="row">
             <div class="txt"><div class="t" data-i18n="s_upd_title">Версия на GitHub</div><div class="d" id="updStatus"></div></div>
             <button type="button" class="actbtn" id="updBtn" data-i18n="s_upd_btn">Проверить</button>
           </div>
           <div class="row">
-            <div class="txt"><div class="t" data-i18n="s_reset_title">Сброс параметров</div><div class="d" data-i18n="s_reset_d">Вернуть оформление и поведение к заводским настройкам</div></div>
+            <div class="txt"><div class="t" data-i18n="s_reset_title">Сброс параметров</div><div class="d" data-i18n="s_reset_d">Вернуть заводские настройки</div></div>
             <button type="button" class="actbtn danger" id="resetBtn" data-i18n="s_reset_btn">Сбросить</button>
           </div>
         </div>
@@ -564,9 +585,13 @@
     </div>
   </main>
 
-  <footer><span data-i18n="s_footer">Значок острова — в трее</span><span id="ver"></span></footer>
+  <footer>
+    <span data-i18n="s_footer">Значок острова — в трее</span>
+    <span id="ver"></span>
+  </footer>
 
   <script src="i18n.js"></script>
+  <script src="spring.js"></script>
   <script src="settings.js"></script>
 </body>
 </html>

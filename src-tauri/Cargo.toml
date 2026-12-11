@@ -1,6 +1,6 @@
 [package]
 name = "dynamic-island"
-version = "0.7.4"
+version = "1.0.0"
 description = "Dynamic Island для Windows"
 edition = "2021"
 publish = false
@@ -46,6 +46,7 @@ windows = { version = "0.62", features = [
   "Win32_System_Com",
   "Win32_System_Com_StructuredStorage",
   "Win32_System_Variant",
+  "Win32_System_Pipes",
   "Win32_System_Power",
   "Win32_System_Registry",
   "Win32_System_DataExchange",

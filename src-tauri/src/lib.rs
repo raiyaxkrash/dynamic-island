@@ -27,6 +27,7 @@ mod devices;
 mod hotkeys;
 mod hover;
 mod keyboard;
+mod kova_ipc;
 mod media;
 mod power;
 mod privacy;
@@ -118,8 +119,14 @@ fn publish_settings(app: &AppHandle) {
 
 pub(crate) fn publish_stats(app: &AppHandle) {
     let s = lock(&app.state::<Shared>().stats).clone();
-    let (_, week, streak) = settings::stats_summary(&s, &sysinfo::today());
-    publish(app, "stats", json!({ "pomodoros": s.pomodoros, "week": week, "streak": streak }));
+    let today = sysinfo::today();
+    let (_, week, streak) = settings::stats_summary(&s, &today);
+    let days = settings::stats_last_7_days(&s, &today);
+    publish(
+        app,
+        "stats",
+        json!({ "pomodoros": s.pomodoros, "week": week, "streak": streak, "days": days }),
+    );
 }
 
 #[tauri::command]
@@ -326,6 +333,129 @@ fn shelf_from_clipboard(app: AppHandle) -> bool {
 }
 
 #[tauri::command]
+async fn shelf_zip(app: AppHandle) -> Result<String, String> {
+    let paths: Vec<String> = lock(&app.state::<Shared>().shelf)
+        .iter()
+        .map(|i| i.path.clone())
+        .collect();
+    let zip_path = tauri::async_runtime::spawn_blocking(move || shelf::zip_files(paths))
+        .await
+        .map_err(|_| "zip_failed".to_string())??;
+    let out = zip_path.to_string_lossy().to_string();
+    {
+        let shared = app.state::<Shared>();
+        let mut sh = lock(&shared.shelf);
+        shelf::add_paths(&mut sh, vec![zip_path]);
+    }
+    publish_shelf(&app);
+    Ok(out)
+}
+
+#[tauri::command]
+fn shelf_share_start(path: String) -> Result<shelf::ShareInfo, String> {
+    shelf::start_lan_share(path)
+}
+
+#[tauri::command]
+fn shelf_share_stop() {
+    shelf::stop_lan_share();
+}
+
+#[tauri::command]
+fn open_file_folder(path: String) {
+    shelf::reveal_in_explorer(path);
+}
+
+#[tauri::command]
+fn system_sleep() {
+    use std::os::windows::process::CommandExt;
+    let _ = std::process::Command::new("rundll32.exe")
+        .creation_flags(0x0800_0000)
+        .args(["powrprof.dll,SetSuspendState", "0,1,0"])
+        .spawn();
+}
+
+#[tauri::command]
+async fn get_diagnostics(app: AppHandle) -> Value {
+    let bright_ok = tauri::async_runtime::spawn_blocking(|| brightness::get().is_some())
+        .await
+        .unwrap_or(false);
+    let shared = app.state::<Shared>();
+    let snap = lock(&shared.snap).clone();
+    let has_media = snap.contains_key("media");
+    let has_audio = snap.contains_key("volume") || !audio::list_devices().is_empty();
+    let has_bt = snap
+        .get("device")
+        .and_then(|d| d.get("battery"))
+        .is_some_and(|b| b.is_number());
+    let has_privacy = snap.contains_key("privacy");
+    let (hk1, hk2, hk3, hk4) = hotkeys::status();
+    json!({
+        "gsmtc": has_media,
+        "wasapi": has_audio,
+        "brightness": bright_ok,
+        "bluetooth": has_bt,
+        "privacy": has_privacy,
+        "kova_ipc": kova_ipc::is_active(),
+        "hotkeys_ok": hk1 && hk2 && hk3 && hk4,
+        "light_theme": settings::system_is_light_theme(),
+    })
+}
+
+#[tauri::command]
+fn apply_profile(app: AppHandle, profile: String) -> Value {
+    let snapshot = {
+        let shared = app.state::<Shared>();
+        let mut s = lock(&shared.settings);
+        match profile.as_str() {
+            "minimal" => {
+                s.capsule_only = true;
+                s.capsule_size = "compact".to_string();
+                s.capsule_media = true;
+                s.capsule_timer = true;
+                s.capsule_clock = true;
+                s.over_maximized = "sliver".to_string();
+                s.backdrop = "oled".to_string();
+                s.border_style = "subtle".to_string();
+                s.edge_push = true;
+            }
+            "gamer" => {
+                s.capsule_only = true;
+                s.capsule_size = "compact".to_string();
+                s.over_maximized = "hide".to_string();
+                s.dnd = true;
+                s.quiet_pomo = true;
+                s.sysload = true;
+                s.backdrop = "oled".to_string();
+                s.border_style = "none".to_string();
+                s.edge_push = true;
+            }
+            _ => {
+                // "studio" — полный Split-Deck Anodized Instrument
+                s.capsule_only = false;
+                s.capsule_size = "normal".to_string();
+                s.over_maximized = "sliver".to_string();
+                s.expand_mode = "hover".to_string();
+                s.backdrop = "graphite".to_string();
+                s.border_style = "subtle".to_string();
+                s.dnd = false;
+                s.sysload = true;
+                s.clipboard = true;
+                s.devices = true;
+                s.privacy = true;
+                s.keyboard = true;
+                s.edge_push = false;
+            }
+        }
+        s.clone()
+    };
+    settings::save(&app, &snapshot);
+    sync_tray_labels(&app);
+    publish_settings(&app);
+    get_settings(app.state::<Shared>())
+}
+
+#[tauri::command]
 fn clip_copy(state: tauri::State<Shared>, id: Option<u64>, text: Option<String>) -> bool {
     if let Some(target_id) = id {
         let found = lock(&state.clips).iter().find(|c| c.id == target_id).cloned();
@@ -455,13 +585,17 @@ fn pomodoro_done(app: AppHandle) {
 fn get_settings(state: tauri::State<Shared>) -> Value {
     let mut v = json!(*lock(&state.settings));
     let stats = lock(&state.stats);
-    let (today, week, streak) = settings::stats_summary(&stats, &sysinfo::today());
+    let today_str = sysinfo::today();
+    let (today, week, streak) = settings::stats_summary(&stats, &today_str);
+    let days = settings::stats_last_7_days(&stats, &today_str);
     let (hk_toggle_ok, hk_timer_ok, hk_capsule_ok, hk_mic_ok) = hotkeys::status();
     v["autostart"] = json!(settings::autostart_enabled());
     v["version"] = json!(env!("CARGO_PKG_VERSION"));
     v["pomodoros_today"] = json!(today);
     v["pomodoros_week"] = json!(week);
     v["pomodoros_streak"] = json!(streak);
+    v["pomodoros_days"] = json!(days);
+    v["system_light"] = json!(settings::system_is_light_theme());
     v["hotkey_toggle_ok"] = json!(hk_toggle_ok);
     v["hotkey_timer_ok"] = json!(hk_timer_ok);
     v["hotkey_capsule_ok"] = json!(hk_capsule_ok);
@@ -500,8 +634,11 @@ fn set_setting(app: AppHandle, key: String, value: Value) -> Value {
                 if !matches!(updated.border_style.as_str(), "subtle" | "glow" | "none") {
                     updated.border_style = "subtle".to_string();
                 }
-                if !matches!(updated.backdrop.as_str(), "oled" | "graphite" | "glass") {
-                    updated.backdrop = "oled".to_string();
+                if !matches!(updated.backdrop.as_str(), "graphite" | "oled" | "aluminum" | "auto" | "glass") {
+                    updated.backdrop = "graphite".to_string();
+                }
+                if !matches!(updated.timer_end_action.as_str(), "sound" | "silent" | "sleep") {
+                    updated.timer_end_action = "sound".to_string();
                 }
                 if !matches!(updated.idle_style.as_str(), "pill" | "clock" | "hidden") {
                     updated.idle_style = "pill".to_string();
@@ -610,7 +747,7 @@ fn show_settings(app: &AppHandle) {
     std::thread::spawn(move || {
         let built = WebviewWindowBuilder::new(&handle, "settings", WebviewUrl::App("settings.html".into()))
             .title("Настройки Dynamic Island")
-            .inner_size(468.0, 660.0)
+            .inner_size(496.0, 690.0)
             .resizable(false)
             .maximizable(false)
             .decorations(false)
@@ -835,6 +972,13 @@ pub fn run() {
             shelf_reveal,
             shelf_open,
             shelf_from_clipboard,
+            shelf_zip,
+            shelf_share_start,
+            shelf_share_stop,
+            open_file_folder,
+            system_sleep,
+            get_diagnostics,
+            apply_profile,
             clip_copy,
             clip_drag,
             clip_pin,
@@ -906,6 +1050,7 @@ pub fn run() {
             keyboard::spawn(handle.clone());
             clipboard::spawn(handle.clone());
             hotkeys::spawn(handle.clone());
+            kova_ipc::spawn(handle.clone());
 
             // Повторный запуск ярлыка Dynamic Island открывает окно настроек у живого процесса.
             let wake_handle = handle.clone();

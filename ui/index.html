@@ -7,51 +7,63 @@
   <link rel="stylesheet" href="island.css">
 </head>
 <body>
-  <!-- точки «микрофон / камера включены», висят справа от острова -->
-  <div class="pdots" id="pdots" aria-hidden="true"><i class="pd mic"></i><i class="pd cam"></i></div>
+  <!-- Спутник вторичной активности (таймер при активном мини-плеере) -->
+  <button type="button" class="satellite" id="satellite" aria-label="Активный фокус" hidden>
+    <i class="led amber"></i>
+    <span class="sat-val" data-live="tleft">0:00</span>
+  </button>
 
-  <div id="island" class="island" data-mode="idle">
+  <!-- Отстыкованный аппаратный модуль приватности (микрофон / камера) -->
+  <div class="pdots" id="pdots" aria-hidden="true">
+    <i class="pd mic"></i>
+    <i class="pd cam"></i>
+  </div>
 
-    <!-- над развёрнутым окном: тонкая полоска, чтобы не закрывать вкладки -->
-    <div class="view v-sliver" data-view="sliver"><span class="line"></span></div>
+  <div id="island" class="island" data-mode="idle" data-backdrop="graphite" data-border="subtle">
 
-    <!-- покой: чистая пилюля или мини-часы -->
-    <div class="view v-idle" data-view="idle"><span class="idle-clk" data-live="time">00:00</span></div>
+    <!-- 1. Над развёрнутым окном: тонкая полоска с прогрессом dwell -->
+    <div class="view v-sliver" data-view="sliver">
+      <span class="sliver-track"><span class="sliver-fill" id="sliverFill"></span></span>
+    </div>
 
-    <!-- музыка, свёрнуто -->
+    <!-- 2. Покой: чистая капсула или мини-часы -->
+    <div class="view v-idle" data-view="idle">
+      <span class="idle-clk" data-live="time">00:00</span>
+    </div>
+
+    <!-- 3. Музыка, свёрнуто -->
     <div class="view v-mini" data-view="mini">
       <div class="art art-s"></div>
+      <span class="mini-title" data-bind="title"></span>
       <div class="mini-r">
         <div class="eq"></div>
-        <span class="ttext" data-live="tleft">0:00</span>
       </div>
     </div>
 
-    <!-- таймер без музыки, свёрнуто -->
+    <!-- 4. Таймер без музыки, свёрнуто -->
     <div class="view v-tmini" data-view="tmini">
-      <svg class="ring ring-s" viewBox="0 0 20 20" aria-hidden="true"><circle class="rbg" cx="10" cy="10" r="8"/><circle class="rfg" cx="10" cy="10" r="8"/></svg>
+      <svg class="ring ring-s" viewBox="0 0 20 20" aria-hidden="true">
+        <circle class="rbg" cx="10" cy="10" r="8"/>
+        <circle class="rfg" cx="10" cy="10" r="8"/>
+      </svg>
       <span class="ttext" data-live="tleft">0:00</span>
     </div>
 
-    <!-- наведение без музыки: часы, батарея, таймер -->
-    <div class="view v-home" data-view="home">
-      <div class="h-top st" style="--i:0">
-        <div class="clk">
-          <span class="time" data-live="time">00:00</span>
-          <span class="date" data-live="date"></span>
+    <!-- 5. РАСКРЫТЫЙ SPLIT-DECK v1.0 (4 вкладки в 1 клик, фиксированная высота) -->
+    <div class="view v-deck" data-view="deck">
+      <!-- Верхняя служебная кромка -->
+      <div class="status-strip">
+        <div class="strip-left">
+          <span class="strip-clock" data-live="time">00:00</span>
+          <span class="strip-date" data-live="date"></span>
+          <button type="button" class="strip-priv" id="privLine" data-a="privacy-settings" hidden>
+            <i class="led amber" id="privLed"></i>
+            <span id="privText"></span>
+          </button>
+          <button type="button" class="strip-upd" id="updBadge" data-a="open-update" hidden>↑</button>
         </div>
-        <div class="h-right">
-          <button type="button" class="dev-chip upd-chip" id="updBadge" data-a="open-update" hidden>↑</button>
-          <button type="button" class="dev-chip shelf-chip" id="clipsBtn" data-a="open-clips" hidden>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="7" width="10" height="13" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15 7V5.8A1.8 1.8 0 0 0 13.2 4H7.8A1.8 1.8 0 0 0 6 5.8v9.4A1.8 1.8 0 0 0 7.8 17H8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
-            <span id="clipsCount">0</span>
-          </button>
-          <button type="button" class="dev-chip shelf-chip" id="shelfBtn" data-a="open-shelf" hidden>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M12 4v10m0 0-3.5-3.5M12 14l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span id="shelfCount">0</span>
-          </button>
-          <button type="button" class="dev-chip" id="devChip" data-a="open-audio" hidden><span class="dev-chip-ico" id="devChipIco"></span><span class="dev-chip-pct" id="devChipPct" hidden></span></button>
-          <div class="batt" id="clkBatt" hidden>
+        <div class="strip-actions">
+          <div class="batt-mini" id="clkBatt" hidden>
             <span id="clkPct">100%</span>
             <svg class="batt-ico" viewBox="0 0 30 14" aria-hidden="true">
               <rect x="0.75" y="0.75" width="25" height="12.5" rx="3.6" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.5"/>
@@ -59,70 +71,256 @@
               <rect class="bfill" x="2.5" y="2.5" width="21.5" height="9" rx="2.2" fill="currentColor"/>
             </svg>
           </div>
-          <button type="button" class="media-visibility media-restore" id="mediaRestore" data-a="show-media" aria-label="Вернуть плеер" title="Вернуть плеер" hidden>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m10 8.8 5 3.2-5 3.2Z" fill="currentColor"/></svg>
+          <button type="button" class="icon-key mic-btn" id="micMuteBtn" data-a="mic-mute-toggle" aria-label="Микрофон">
+            <svg class="i-mic-on" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3.5" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3.5M9 20.5h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <svg class="i-mic-off" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3.5" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3.5M4.5 4.5l15 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
           </button>
-          <button type="button" class="gear mic-btn" id="micMuteBtn" data-a="mic-mute-toggle" aria-label="Микрофон">
-            <svg class="i-mic-on" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3.5" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3.5M9 20.5h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-            <svg class="i-mic-off" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3.5" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3.5M4.5 4.5l15 15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <button type="button" class="icon-key dnd-btn" id="dndBtn" data-a="toggle-dnd" aria-label="Тихий режим">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
           </button>
-          <button type="button" class="gear dnd-btn" id="dndBtn" data-a="toggle-dnd" aria-label="Тихий режим">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
-          </button>
-          <button type="button" class="gear" data-a="settings" id="gearBtn" aria-label="Настройки">
-            <svg viewBox="0 0 24 24"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4.9a7.5 7.5 0 0 0-2.6-1.5L14 2.4h-4l-.4 2.5A7.5 7.5 0 0 0 7 6.4l-2.4-.9-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-.9a7.5 7.5 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.5 7.5 0 0 0 2.6-1.5l2.4.9 2-3.4Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          <button type="button" class="icon-key" id="gearBtn" data-a="settings" aria-label="Настройки">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4.9a7.5 7.5 0 0 0-2.6-1.5L14 2.4h-4l-.4 2.5A7.5 7.5 0 0 0 7 6.4l-2.4-.9-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-.9a7.5 7.5 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.5 7.5 0 0 0 2.6-1.5l2.4.9 2-3.4Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
           </button>
         </div>
       </div>
-      <button type="button" class="priv st" id="privLine" data-a="privacy-settings" style="--i:1" title="Открыть параметры конфиденциальности Windows" hidden></button>
-      <div class="sys st" id="sysRow" style="--i:2">
-        <div class="meter"><span class="ml" data-i18n="cpu">ЦП</span><span class="mt"><span class="mf" id="cpuFill"></span></span><span class="mv" id="cpuVal">0%</span></div>
-        <div class="meter"><span class="ml" data-i18n="mem">Память</span><span class="mt"><span class="mf" id="memFill"></span></span><span class="mv" id="memVal">0%</span></div>
-        <div class="net-meter" id="netMeter" title="Сеть ↓ / ↑"><span class="net-rx" id="netRx">↓0</span><span class="net-tx" id="netTx">↑0</span></div>
-      </div>
-      <div class="h-timer st" style="--i:3">
-        <div class="presets" id="presets">
-          <button type="button" data-t="5" data-i18n-min="5">5 мин</button>
-          <button type="button" data-t="15" data-i18n-min="15">15 мин</button>
-          <button type="button" data-t="25" data-kind="work" class="pomo" id="pomoPresetBtn">Помодоро 25</button>
-          <button type="button" class="tcustom-btn" id="tCustomBtn" data-a="tcustom-open" aria-label="Свой таймер" title="Свой таймер">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 9.5V13l2.4 1.6M9.5 3.5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-          </button>
-        </div>
-        <div class="tcustom away" id="tCustom">
-          <button type="button" class="round" data-a="tcustom-dec" aria-label="Меньше">−</button>
-          <span class="tcustom-val" id="tCustomVal" title="Колёсико или кнопки меняют минуты">10 мин</span>
-          <button type="button" class="round" data-a="tcustom-inc" aria-label="Больше">+</button>
-          <button type="button" class="pill tcustom-go" data-a="tcustom-start" data-i18n="start">Старт</button>
-          <button type="button" class="round" data-a="tcustom-close" aria-label="Назад">
-            <svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-          </button>
-        </div>
-        <div class="running away" id="tRun">
-          <svg class="ring ring-m" viewBox="0 0 20 20" aria-hidden="true"><circle class="rbg" cx="10" cy="10" r="8"/><circle class="rfg" cx="10" cy="10" r="8"/></svg>
-          <div class="tinfo">
-            <span class="tbig" data-live="tleft">0:00</span>
-            <span class="tlbl" data-live="tlabel"></span>
+
+      <!-- Центральная сцена: 4 фиксированные вкладки -->
+      <div class="deck-stage">
+        <!-- ВКЛАДКА 0: ПУЛЬТ (60% Медиа или Часы + 40% Телеметрия и Фокус) -->
+        <div class="deck-pane pane-hub active" data-pane="0">
+          <!-- Левая ячейка: активный плеер ИЛИ чистый блок часов без пустоты -->
+          <div class="well-box" id="hubMediaWell">
+            <div class="hub-media-on" id="hubMediaOn" hidden>
+              <div class="media-head" id="mTop">
+                <div class="art art-l"></div>
+                <div class="media-meta">
+                  <div class="media-src-row">
+                    <button type="button" class="src" id="mediaSrc" data-a="cycle-media"></button>
+                    <div class="eq eq-sm"></div>
+                  </div>
+                  <div class="title" data-bind="title"></div>
+                  <div class="artist" data-bind="artist"></div>
+                </div>
+              </div>
+              <div class="media-ctrl-row" id="bar">
+                <div class="transport">
+                  <button type="button" class="t-key" data-a="prev" aria-label="Предыдущий трек">
+                    <svg viewBox="0 0 24 24"><path d="M7 6v12M18 6.5v11l-8-5.5Z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+                  </button>
+                  <button type="button" class="t-key play" data-a="toggle" aria-label="Пауза или воспроизведение">
+                    <span class="swap">
+                      <svg viewBox="0 0 24 24" class="i-pause"><rect x="6.5" y="5" width="3.8" height="14" rx="1.1" fill="currentColor"/><rect x="13.7" y="5" width="3.8" height="14" rx="1.1" fill="currentColor"/></svg>
+                      <svg viewBox="0 0 24 24" class="i-play"><path d="M8 5.4v13.2a.9.9 0 0 0 1.4.8l10.2-6.6a.9.9 0 0 0 0-1.6L9.4 4.6A.9.9 0 0 0 8 5.4Z" fill="currentColor"/></svg>
+                    </span>
+                  </button>
+                  <button type="button" class="t-key" data-a="next" aria-label="Следующий трек">
+                    <svg viewBox="0 0 24 24"><path d="M17 6v12M6 6.5v11l8-5.5Z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+                  </button>
+                </div>
+                <div class="scrub-wrap">
+                  <div class="track-hit" id="seek">
+                    <span class="seek-tip" id="seekTip" hidden>0:00</span>
+                    <div class="track"><div class="fill" id="fill"></div></div>
+                  </div>
+                  <div class="scrub-times"><span id="tCur">0:00</span><span id="tLeft">-0:00</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="hub-media-empty" id="hubMediaEmpty">
+              <div class="empty-clk-row">
+                <span class="empty-time" data-live="time">00:00</span>
+                <span class="empty-pomo-pill" id="hubPomoBadge" hidden></span>
+              </div>
+              <div class="empty-sub">
+                <span data-live="date"></span>
+                <span class="empty-dot">·</span>
+                <span data-i18n="no_media_sub">Музыка не играет</span>
+              </div>
+              <div class="empty-quick-row">
+                <button type="button" class="mini-key" data-t="5" data-i18n-min="5">5 мин</button>
+                <button type="button" class="mini-key" data-t="15" data-i18n-min="15">15 мин</button>
+                <button type="button" class="mini-key amber" data-t="25" data-kind="work" id="pomoQuickBtn">25м</button>
+              </div>
+            </div>
           </div>
-          <button type="button" class="round" data-a="tpause" aria-label="Пауза таймера">
-            <span class="swap">
-              <svg viewBox="0 0 24 24" class="i-tpause"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2" fill="currentColor"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2" fill="currentColor"/></svg>
-              <svg viewBox="0 0 24 24" class="i-tplay"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.9l10-6.4a1 1 0 0 0 0-1.8l-10-6.4A1 1 0 0 0 8 5.6Z" fill="currentColor"/></svg>
-            </span>
-          </button>
-          <button type="button" class="round plus" data-a="tplus" aria-label="Добавить минуту">+1</button>
-          <button type="button" class="round" data-a="tstop" aria-label="Остановить таймер">
-            <svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-          </button>
+
+          <!-- Правая ячейка: 10-сегментные LED-шкалы ЦП/ОЗУ, сеть и кнопка фокуса -->
+          <div class="well-box" id="hubSysWell">
+            <div class="tele-stack" id="sysRow">
+              <div class="tele-row">
+                <span class="tele-lbl" data-i18n="cpu">ЦП</span>
+                <div class="led-meter" id="cpuLeds"></div>
+                <span class="tele-val" id="cpuVal">0%</span>
+              </div>
+              <div class="tele-row" id="memRow">
+                <span class="tele-lbl" data-i18n="mem">ОЗУ</span>
+                <div class="led-meter" id="memLeds"></div>
+                <span class="tele-val" id="memVal">0%</span>
+              </div>
+              <div class="net-line" id="netMeter">
+                <span id="netRx">↓0</span>
+                <span id="netTx">↑0</span>
+              </div>
+            </div>
+            <button type="button" class="focus-quick" id="quickFocusBtn" data-a="quick-focus">
+              <span id="quickFocusLbl" data-i18n="focus_btn">Фокус</span>
+              <span class="mono" id="quickFocusVal">25:00 ▸</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ВКЛАДКА 1: ЗВУК (Тактильные фейдеры + встроенный переключатель Вывод | Микшер) -->
+        <div class="deck-pane pane-audio" data-pane="1">
+          <div class="well-box">
+            <div class="fader-block">
+              <div class="fader-head">
+                <button type="button" class="inline-mute mute-btn" id="muteBtn" data-a="mute-toggle" aria-label="Mute">
+                  <svg class="i-unmuted" viewBox="0 0 24 24"><path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Z" fill="currentColor"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                  <svg class="i-muted" viewBox="0 0 24 24"><path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Z" fill="currentColor"/><path d="M16 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                  <span data-i18n="vol_label">Громкость</span>
+                </button>
+                <span class="mono" id="aVolPct">0%</span>
+              </div>
+              <div class="tick-fader" id="aVolHit">
+                <div class="tick-fader-fill" id="aVolFill"></div>
+                <div class="tick-marks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              </div>
+            </div>
+            <div class="fader-block" id="aBrightRow">
+              <div class="fader-head">
+                <span class="bright-lbl">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                  <span data-i18n="bright_label">Яркость</span>
+                </span>
+                <span class="mono" id="aBrightPct">100%</span>
+              </div>
+              <div class="tick-fader" id="aBrightHit">
+                <div class="tick-fader-fill amber" id="aBrightFill"></div>
+                <div class="tick-marks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              </div>
+            </div>
+            <div class="bright-na" id="aBrightNa" data-i18n="bright_na" hidden>Яркость не поддерживается монитором</div>
+          </div>
+
+          <div class="well-box audio-right-well">
+            <div class="sub-head">
+              <div class="mini-seg" id="audioTabs">
+                <button type="button" class="atab active" data-a="audio-tab" data-tab="devices" data-i18n="audio_tab_devices">Устройства</button>
+                <button type="button" class="atab" data-a="audio-tab" data-tab="mixer" data-i18n="audio_tab_mixer">Микшер</button>
+              </div>
+              <button type="button" class="icon-mini" id="soundSettingsBtn" data-a="sound-settings" aria-label="Параметры звука">
+                <svg viewBox="0 0 24 24"><path d="M14 5h6v6M20 5l-9 9M10 7H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+            <div class="audio-list" id="audioList"></div>
+            <div class="audio-list" id="mixerList" hidden></div>
+          </div>
+        </div>
+
+        <!-- ВКЛАДКА 2: КАРМАН (Полка файлов + ZIP + LAN QR + RAM Буфер обмена) -->
+        <div class="deck-pane pane-pocket" data-pane="2">
+          <div class="pocket-cols" id="pocketCols">
+            <div class="well-box pocket-well">
+              <div class="sub-head">
+                <span class="sub-title"><span data-i18n="shelf_short">Полка</span> <span class="sub-cnt" id="shelfCount">0</span></span>
+                <div class="sub-acts">
+                  <button type="button" class="mini-act" id="shelfZipBtn" data-a="shelf-zip" data-i18n="shelf_zip" hidden>ZIP</button>
+                  <button type="button" class="mini-act" id="shelfDragAllBtn" data-i18n="shelf_drag_short" hidden>Всё</button>
+                  <button type="button" class="mini-act" id="shelfPasteBtn" data-a="shelf-paste" title="+ Из буфера">+</button>
+                  <button type="button" class="mini-act" id="shelfClearBtn" data-a="shelf-clear" title="Очистить" hidden>×</button>
+                </div>
+              </div>
+              <div class="pocket-list shelf-grid" id="shelfGrid"></div>
+              <div class="pocket-empty" id="shelfHint" data-i18n="shelf_hint">Бросьте файлы сюда</div>
+            </div>
+
+            <div class="well-box pocket-well">
+              <div class="sub-head">
+                <span class="sub-title"><span data-i18n="clips_short">Буфер</span> <span class="sub-cnt" id="clipsCount">0</span></span>
+                <div class="sub-acts">
+                  <button type="button" class="mini-act" id="clipsClearBtn" data-a="clips-clear" title="Очистить" hidden>×</button>
+                </div>
+              </div>
+              <div class="pocket-list clips-list" id="clipsList"></div>
+              <div class="pocket-empty" id="clipsEmpty" data-i18n="clips_empty">Последние 6 записей в ОЗУ</div>
+            </div>
+          </div>
+
+          <!-- Встроенный экран QR-передачи файла по Wi-Fi -->
+          <div class="well-box qr-overlay" id="qrOverlay" hidden>
+            <div class="qr-box" id="qrSvgWrap"></div>
+            <div class="qr-meta">
+              <div class="qr-name" id="qrFileName"></div>
+              <div class="qr-hint" id="qrHintText" data-i18n="qr_hint">Отсканируйте камерой в той же Wi-Fi сети</div>
+              <div class="qr-url" id="qrUrlText"></div>
+            </div>
+            <button type="button" class="mini-key amber" data-a="qr-stop" data-i18n="qr_stop">Готово</button>
+          </div>
+
+          <!-- Визуальный слой при наведении файла из Проводника -->
+          <div class="drop-scrim" id="dropScrim" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span data-i18n="drop_prompt">Бросьте файлы сюда — они попадут в Карман</span>
+          </div>
+        </div>
+
+        <!-- ВКЛАДКА 3: ФОКУС (Крупный таймер, пресеты, 7-дневная матрица, действие в конце) -->
+        <div class="deck-pane pane-focus" data-pane="3">
+          <div class="well-box" id="focusLeftWell">
+            <div class="focus-head-row">
+              <div class="focus-digits" id="focusDigits">25:00</div>
+              <div class="focus-run-ctrls" id="focusRunCtrls" hidden>
+                <button type="button" class="icon-key" data-a="tpause" aria-label="Пауза">
+                  <span class="swap">
+                    <svg viewBox="0 0 24 24" class="i-tpause"><rect x="6.5" y="5" width="3.8" height="14" rx="1.1" fill="currentColor"/><rect x="13.7" y="5" width="3.8" height="14" rx="1.1" fill="currentColor"/></svg>
+                    <svg viewBox="0 0 24 24" class="i-tplay"><path d="M8 5.4v13.2l10.2-6.6Z" fill="currentColor"/></svg>
+                  </span>
+                </button>
+                <button type="button" class="mini-key" data-a="tplus">+1</button>
+                <button type="button" class="icon-key" data-a="tstop" aria-label="Стоп">
+                  <svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="focus-sub" id="focusSub" data-i18n="focus_idle">Готов к фокусу · колесо меняет минуты</div>
+            <div class="focus-presets" id="focusPresets">
+              <button type="button" class="p-key" data-t="5">5м</button>
+              <button type="button" class="p-key" data-t="15">15м</button>
+              <button type="button" class="p-key amber" data-t="25" data-kind="work" id="pomoPresetBtn">25м</button>
+              <button type="button" class="p-key" data-t="45">45м</button>
+              <button type="button" class="p-key custom-go" id="customStartBtn" data-a="tcustom-start" hidden>Старт</button>
+            </div>
+          </div>
+
+          <div class="well-box">
+            <div class="sub-head">
+              <span class="sub-title" data-i18n="streak_7d">Серия · 7 дней</span>
+              <span class="mono streak-num" id="streakNum">0 дн</span>
+            </div>
+            <div class="streak-grid" id="streakGrid"></div>
+            <div class="end-act-row">
+              <span class="end-act-lbl" data-i18n="end_action">По окончании</span>
+              <button type="button" class="mini-act" id="endActionBtn" data-a="cycle-end-action">Звук ▾</button>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="tips-bar st" id="tipsBar" style="--i:4" hidden>
-        <span class="tips-txt" data-i18n="tips_bar">СКМ — Mute · Shift+колесо — яркость · Ctrl+Alt+N — микрофон</span>
-        <button type="button" class="pill sm-pill tips-ok" data-a="dismiss-tips" data-i18n="tips_ok">Понятно</button>
-      </div>
+
+      <!-- Нижняя 1-клик рейка режимов -->
+      <nav class="mode-rail" id="modeRail" aria-label="Режимы острова">
+        <div class="rail-slider" id="railSlider"></div>
+        <button type="button" class="rail-tab active" data-deck-tab="0" data-i18n="tab_hub">Пульт</button>
+        <button type="button" class="rail-tab" data-deck-tab="1" data-i18n="tab_audio">Звук</button>
+        <button type="button" class="rail-tab" data-deck-tab="2">
+          <span data-i18n="tab_pocket">Карман</span>
+          <span class="rail-badge" id="pocketBadge" hidden>0</span>
+        </button>
+        <button type="button" class="rail-tab" data-deck-tab="3" data-i18n="tab_focus">Фокус</button>
+      </nav>
     </div>
 
-    <!-- новый трек: короткий показ -->
+    <!-- 6. МИКРО-HUD: НОВЫЙ ТРЕК -->
     <div class="view v-peek" data-view="peek">
       <div class="art art-m"></div>
       <div class="meta">
@@ -132,48 +330,7 @@
       <div class="eq"></div>
     </div>
 
-    <!-- музыка, развёрнуто -->
-    <div class="view v-music" data-view="music">
-      <div class="m-top st" style="--i:0" id="mTop">
-        <div class="art art-l"></div>
-        <div class="meta">
-          <button type="button" class="src" id="mediaSrc" data-a="cycle-media" title="Переключить источник"></button>
-          <div class="title" data-bind="title"></div>
-          <div class="artist" data-bind="artist"></div>
-        </div>
-        <div class="m-side">
-          <div class="eq"></div>
-          <button type="button" class="mchip" data-a="go-home">
-            <svg class="ring ring-xs" viewBox="0 0 20 20" aria-hidden="true"><circle class="rbg" cx="10" cy="10" r="8"/><circle class="rfg" cx="10" cy="10" r="8"/></svg>
-            <span data-live="tleft">0:00</span>
-          </button>
-        </div>
-        <button type="button" class="media-visibility media-hide" id="musicHubBtn" data-a="go-home" aria-label="Домашний экран" title="Домашний экран">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4.5" width="6" height="6" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
-        </button>
-      </div>
-      <div class="m-bar st" style="--i:1" id="bar">
-        <span class="t" id="tCur">0:00</span>
-        <div class="track-hit" id="seek"><div class="track"><div class="fill" id="fill"></div></div></div>
-        <span class="t" id="tLeft">-0:00</span>
-      </div>
-      <div class="m-ctrl st" style="--i:2">
-        <button type="button" data-a="prev" aria-label="Предыдущий трек">
-          <svg viewBox="0 0 24 24"><path d="M7 5.5v13M19 6.2v11.6a.8.8 0 0 1-1.2.7L9.6 12.7a.8.8 0 0 1 0-1.4l8.2-5.8a.8.8 0 0 1 1.2.7Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-        <button type="button" data-a="toggle" class="big" aria-label="Пауза или воспроизведение">
-          <span class="swap">
-            <svg viewBox="0 0 24 24" class="i-pause"><rect x="6" y="4.5" width="4.2" height="15" rx="1.3" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.3" fill="currentColor"/></svg>
-            <svg viewBox="0 0 24 24" class="i-play"><path d="M7.5 5.3v13.4a1 1 0 0 0 1.5.9l10.6-6.7a1 1 0 0 0 0-1.8L9 4.4a1 1 0 0 0-1.5.9Z" fill="currentColor"/></svg>
-          </span>
-        </button>
-        <button type="button" data-a="next" aria-label="Следующий трек">
-          <svg viewBox="0 0 24 24"><path d="M17 5.5v13M5 6.2v11.6a.8.8 0 0 0 1.2.7l8.2-5.8a.8.8 0 0 0 0-1.4L6.2 5.5a.8.8 0 0 0-1.2.7Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-      </div>
-    </div>
-
-    <!-- громкость -->
+    <!-- 7. МИКРО-HUD: ГРОМКОСТЬ (16-сегментный аппаратный LED) -->
     <div class="view v-volume" data-view="volume">
       <svg class="spk" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Z" fill="currentColor"/>
@@ -181,21 +338,21 @@
         <path class="w2" d="M18.2 6.8a7.5 7.5 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
         <path class="x" d="M16 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
       </svg>
-      <div class="vtrack"><div class="vfill" id="vFill"></div></div>
+      <div class="seg-bar" id="volSegs"></div>
       <span class="vpct" id="vPct">0</span>
     </div>
 
-    <!-- яркость экрана -->
+    <!-- 8. МИКРО-HUD: ЯРКОСТЬ ЭКРАНА (16-сегментный янтарный LED) -->
     <div class="view v-volume v-bright" data-view="bright">
       <svg class="spk sun-ico" viewBox="0 0 24 24" aria-hidden="true">
         <circle cx="12" cy="12" r="4" fill="currentColor"/>
         <path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
       </svg>
-      <div class="vtrack"><div class="vfill bfill-bar" id="bHudFill"></div></div>
+      <div class="seg-bar amber" id="brtSegs"></div>
       <span class="vpct" id="bHudPct">0</span>
     </div>
 
-    <!-- зарядка -->
+    <!-- 9. МИКРО-HUD: ЗАРЯДКА -->
     <div class="view v-charge" data-view="charge">
       <span class="lbl" id="chLbl">Зарядка</span>
       <span class="right">
@@ -209,13 +366,13 @@
       </span>
     </div>
 
-    <!-- низкий заряд -->
+    <!-- 10. МИКРО-HUD: НИЗКИЙ ЗАРЯД -->
     <div class="view v-low" data-view="low">
       <span class="lbl">Низкий заряд</span>
       <span class="right"><span class="pct" id="lowPct">20%</span></span>
     </div>
 
-    <!-- подключили наушники или колонку -->
+    <!-- 11. МИКРО-HUD: BLUETOOTH-УСТРОЙСТВО -->
     <div class="view v-device" data-view="device">
       <div class="dev-ico" id="devIco"></div>
       <div class="meta">
@@ -228,110 +385,60 @@
       </div>
     </div>
 
-    <!-- раскладка клавиатуры -->
+    <!-- 12. МИКРО-HUD: РАСКЛАДКА (физический кейкап) -->
     <div class="view v-layout" data-view="layout">
-      <span class="lang" id="langShort">РУ</span>
+      <span class="keycap-chip" id="langShort">РУ</span>
       <span class="lang-name" id="langLong">Русская</span>
     </div>
 
-    <!-- Caps Lock -->
+    <!-- 13. МИКРО-HUD: CAPS LOCK -->
     <div class="view v-caps" data-view="caps">
-      <svg class="caps-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 4.5 12H9v4.5h6V12h4.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 20h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span class="keycap-chip caps-kc">⇪</span>
       <span class="lbl">Caps Lock</span>
       <span class="caps-state" id="capsState">вкл</span>
     </div>
 
-    <!-- микрофон вкл / выкл -->
+    <!-- 14. МИКРО-HUD: МИКРОФОН MUTE -->
     <div class="view v-mic" data-view="mic">
-      <svg class="mic-hud-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3.5" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="mic-slash" d="M4.5 4.5l15 15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+      <i class="led" id="micHudLed"></i>
       <span class="lbl" data-i18n="mic">Микрофон</span>
-      <span class="mic-state" id="micHudState">выкл</span>
+      <span class="keycap-chip mic-kc" id="micHudState">MUTE</span>
     </div>
 
-    <!-- скопировано -->
+    <!-- 15. МИКРО-HUD: СКОПИРОВАНО -->
     <div class="view v-clip" data-view="clip">
       <svg class="clip-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 8V6.5A2.5 2.5 0 0 0 13 4H7.5A2.5 2.5 0 0 0 5 6.5V13a2.5 2.5 0 0 0 2.5 2.5H8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
       <span class="lbl">Скопировано</span>
       <span class="snip" id="clipText"></span>
     </div>
 
-    <!-- таймер закончился -->
+    <!-- 16. МИКРО-HUD: ТАЙМЕР ЗАВЕРШЁН -->
     <div class="view v-done" data-view="done">
       <svg class="ring ring-l done-ring" viewBox="0 0 20 20" aria-hidden="true"><circle class="rbg" cx="10" cy="10" r="8"/><path d="M6.6 10.2l2.3 2.3 4.6-4.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <div class="meta">
         <div class="title" id="doneTitle">Время вышло</div>
         <div class="artist" id="doneSub"></div>
       </div>
-      <button type="button" class="pill" data-a="break" id="doneBreak">Перерыв 5 мин</button>
-      <button type="button" class="round" data-a="dismiss" aria-label="Закрыть">
-        <svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <button type="button" class="mini-key amber" data-a="break" id="doneBreak">Перерыв 5 мин</button>
+      <button type="button" class="icon-key" data-a="dismiss" aria-label="Закрыть">
+        <svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
     </div>
 
-    <!-- выбор устройства вывода звука и микшер приложений -->
-    <div class="view v-panel" data-view="audio">
-      <div class="p-head">
-        <button type="button" class="round sm" data-a="panel-back" aria-label="Назад">
-          <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-        <div class="audio-tabs" id="audioTabs">
-          <button type="button" class="atab active" data-a="audio-tab" data-tab="devices" data-i18n="audio_tab_devices">Устройства</button>
-          <button type="button" class="atab" data-a="audio-tab" data-tab="mixer" data-i18n="audio_tab_mixer">Микшер</button>
-        </div>
-        <button type="button" class="round sm" data-a="sound-settings" id="soundSettingsBtn" aria-label="Параметры звука">
-          <svg viewBox="0 0 24 24"><path d="M14 5h6v6M20 5l-9 9M10 7H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
+    <!-- 17. МИКРО-HUD: ЭКОСИСТЕМА KOVA (SnapShot / Zapret2) -->
+    <div class="view v-kova" data-view="kova" id="kovaView">
+      <div class="kova-thumb" id="kovaThumb"></div>
+      <div class="meta">
+        <div class="title" id="kovaTitle"></div>
+        <div class="artist" id="kovaSub"></div>
       </div>
-      <div class="a-vol">
-        <button type="button" class="round sm mute-btn" data-a="mute-toggle" id="muteBtn" aria-label="Mute">
-          <svg class="i-unmuted" viewBox="0 0 24 24"><path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Z" fill="currentColor"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18.2 6.8a7.5 7.5 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-          <svg class="i-muted" viewBox="0 0 24 24"><path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Z" fill="currentColor"/><path d="M16 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        </button>
-        <div class="track-hit a-vol-hit" id="aVolHit"><div class="track"><div class="fill" id="aVolFill"></div></div></div>
-        <span class="a-vol-pct" id="aVolPct">100%</span>
-      </div>
-      <div class="a-vol a-bright" id="aBrightRow" hidden>
-        <span class="bright-ico" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6 18 18M18 6l-1.4 1.4M7.4 16.6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        </span>
-        <div class="track-hit a-vol-hit" id="aBrightHit"><div class="track"><div class="fill bfill-bar" id="aBrightFill"></div></div></div>
-        <span class="a-vol-pct" id="aBrightPct">100%</span>
-      </div>
-      <div class="audio-list audio-devs" id="audioList"></div>
-      <div class="audio-list audio-devs" id="mixerList" hidden></div>
-    </div>
-
-    <!-- полка файлов (drag & drop) -->
-    <div class="view v-panel" data-view="shelf">
-      <div class="p-head">
-        <button type="button" class="round sm" data-a="panel-back" aria-label="Назад">
-          <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-        <span class="p-title" data-i18n="shelf_title">Полка файлов</span>
-        <button type="button" class="pill sm-pill shelf-drag-all" id="shelfDragAllBtn" data-i18n="shelf_drag_all" hidden>Тянуть всё</button>
-        <button type="button" class="pill sm-pill" id="shelfPasteBtn" data-a="shelf-paste" data-i18n="shelf_paste">+ Из буфера</button>
-        <button type="button" class="pill sm-pill" id="shelfClearBtn" data-a="shelf-clear" data-i18n="shelf_clear">Очистить</button>
-      </div>
-      <div class="shelf-grid" id="shelfGrid"></div>
-      <div class="shelf-hint" id="shelfHint" data-i18n="shelf_hint">Бросьте файлы сюда или тяните обратно в нужное окно</div>
-    </div>
-
-    <!-- история буфера обмена (только ОЗУ) -->
-    <div class="view v-panel" data-view="clips">
-      <div class="p-head">
-        <button type="button" class="round sm" data-a="panel-back" aria-label="Назад">
-          <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-        <span class="p-title" data-i18n="clips_title">Буфер обмена</span>
-        <button type="button" class="pill sm-pill" id="clipsClearBtn" data-a="clips-clear" data-i18n="shelf_clear">Очистить</button>
-      </div>
-      <div class="audio-list clips-list" id="clipsList"></div>
-      <div class="shelf-hint" id="clipsEmpty" data-i18n="clips_empty">Скопируйте текст — последние 6 записей появятся здесь</div>
+      <button type="button" class="mini-key" id="kovaFolderBtn" data-a="kova-folder" data-i18n="kova_folder" hidden>Папка</button>
     </div>
   </div>
 
   <script src="i18n.js"></script>
   <script src="spring.js"></script>
+  <script src="qr.js"></script>
   <script src="island.js"></script>
 </body>
 </html>

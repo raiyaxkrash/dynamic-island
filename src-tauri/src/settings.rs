@@ -58,7 +58,7 @@ pub struct Settings {
     pub dnd: bool,
     /// Акцентный цвет: `"auto"` (из обложки) или hex (`"#0a84ff"`, `"#bf5af2"`, и т.д.).
     pub accent_color: String,
-    /// Материал фона острова: `"oled"`, `"graphite"` или `"glass"`.
+    /// Материал фона острова: `"graphite"`, `"oled"`, `"aluminum"`, `"auto"` или `"glass"`.
     pub backdrop: String,
     /// Масштаб острова в процентах (`90`, `100`, `110`).
     pub ui_scale: u8,
@@ -94,6 +94,10 @@ pub struct Settings {
     pub over_maximized: String,
     /// Пользователь уже видел короткую шпаргалку жестов при первом запуске.
     pub seen_tips: bool,
+    /// Над развёрнутыми окнами раскрываться только при упоре курсора в самый верхний край экрана (`y = 0`).
+    pub edge_push: bool,
+    /// Действие по завершении таймера: `"sound"`, `"silent"` или `"sleep"`.
+    pub timer_end_action: String,
 }
 
 impl Settings {
@@ -134,7 +138,7 @@ impl Default for Settings {
             quiet_pomo: false,
             dnd: false,
             accent_color: "auto".to_string(),
-            backdrop: "oled".to_string(),
+            backdrop: "graphite".to_string(),
             ui_scale: 100,
             idle_style: "pill".to_string(),
             expand_mode: "hover".to_string(),
@@ -152,6 +156,8 @@ impl Default for Settings {
             hotkey_mic: "Ctrl+Alt+N".to_string(),
             over_maximized: "sliver".to_string(),
             seen_tips: false,
+            edge_push: false,
+            timer_end_action: "sound".to_string(),
         }
     }
 }
@@ -257,6 +263,44 @@ fn prev_day((y, m, d): (i32, u32, u32)) -> Option<(i32, u32, u32)> {
         Some((y - 1, 12, 31))
     } else {
         None
+    }
+}
+
+/// Возвращает число помодоро за последние 7 календарных дней (от 6 дней назад до сегодня).
+pub fn stats_last_7_days(s: &Stats, today: &str) -> [u32; 7] {
+    let mut out = [0u32; 7];
+    let today_count = if s.date == today { s.pomodoros } else { *s.history.get(today).unwrap_or(&0) };
+    if let Some(start) = parse_ymd(today) {
+        let mut cur = Some(start);
+        for idx in (0..7).rev() {
+            let Some(d) = cur else { break };
+            let k = format!("{:04}-{:02}-{:02}", d.0, d.1, d.2);
+            out[idx] = if k == today { today_count } else { *s.history.get(&k).unwrap_or(&0) };
+            cur = prev_day(d);
+        }
+    } else {
+        out[6] = today_count;
+    }
+    out
+}
+
+/// Читает светлую/тёмную тему приложений Windows из реестра (`AppsUseLightTheme == 1` → светлая).
+pub fn system_is_light_theme() -> bool {
+    use windows::Win32::System::Registry::RRF_RT_REG_DWORD;
+    unsafe {
+        let mut val: u32 = 0;
+        let mut size = std::mem::size_of::<u32>() as u32;
+        let ok = RegGetValueW(
+            HKEY_CURRENT_USER,
+            w!(r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"),
+            w!("AppsUseLightTheme"),
+            RRF_RT_REG_DWORD,
+            None,
+            Some(&mut val as *mut u32 as *mut _),
+            Some(&mut size),
+        )
+        .is_ok();
+        ok && val != 0
     }
 }
 

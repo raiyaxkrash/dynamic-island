@@ -1,4 +1,4 @@
-// Физика затухающей пружины (60 FPS) и пресеты упругости для Dynamic Island.
+// Физика затухающей пружины (60–240 FPS) с защитой dt от скачков после сна.
 (() => {
   const PRESETS = {
     soft: [190, 26],
@@ -12,9 +12,10 @@
   }
 
   function stepAll(springs, dt) {
+    const safeDt = Math.min(Math.max(Number(dt) || 0.016, 0.001), 0.033);
     let moving = false;
     const steps = 4;
-    const h = dt / steps;
+    const h = safeDt / steps;
     for (const s of Object.values(springs)) {
       for (let i = 0; i < steps; i++) {
         const f = -s.k * (s.v - s.t) - s.c * s.vel;

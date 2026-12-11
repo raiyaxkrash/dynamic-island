@@ -440,7 +440,13 @@ pub fn spawn(app: AppHandle) {
             let y1 = y0 + r[3] * scale;
             let (px, py) = (p.x as f64, p.y as f64);
             near_top = interactive || (py - pos.y as f64).abs() <= 220.0 * scale;
-            let now = !full && r[2] > 0.0 && px >= x0 && px <= x1 && py >= y0 && py <= y1;
+            let edge_push = crate::lock(&shared.settings).edge_push;
+            let in_rect = !full && r[2] > 0.0 && px >= x0 && px <= x1 && py >= y0 && py <= y1;
+            let now = if busy && !interactive && edge_push {
+                in_rect && py <= pos.y as f64 + 2.0 * scale
+            } else {
+                in_rect
+            };
 
             // Приём файлов перетаскиванием включается строго в границах самой пилюли (`now`)
             // и только если курсор с зажатой извне ЛКМ задержался на ней ~175 мс — так перетаскивание
