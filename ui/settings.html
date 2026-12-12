@@ -437,13 +437,22 @@
       border-top: 1px solid var(--line);
       font-variant-numeric: tabular-nums;
     }
+    .quick-editor { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; background:#000; color:#eee; border-radius:24px; padding:12px 8px; margin:4px 16px 14px; }
+    .quick-editor label { display:grid; justify-items:center; gap:6px; position:relative; font-size:12px; border-radius:12px; min-width:0; }
+    .quick-editor label:focus-within { outline:2px solid var(--on); }
+    .quick-editor svg { box-sizing:content-box; width:18px; height:18px; padding:9px 11px; background:#181818; border-radius:15px; }
+    .quick-editor label:hover svg { background:#303032; }
+    .quick-editor select { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; color-scheme:dark; }
+    .quick-reset { background:transparent; color:var(--dim); border:0; font-size:12px; cursor:pointer; }
+    .quick-reset:hover { color:var(--fg); }
+
   </style>
 </head>
 <body>
   <header data-tauri-drag-region>
     <span class="logo" data-tauri-drag-region></span>
     <h1 data-tauri-drag-region>Dynamic Island</h1>
-    <span class="ver-pill" id="verTop">v1.1.0</span>
+    <span class="ver-pill" id="verTop">v1.2.0</span>
     <button class="close" id="close" type="button" aria-label="Закрыть">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
     </button>
@@ -469,6 +478,29 @@
         </div>
         <span class="pv-hint" data-i18n="s_preview_hint">Клик по превью проверяет физику пружины</span>
       </div>
+
+      <section>
+        <div class="card">
+          <div class="row compact"><div class="t" data-i18n="q_layout">Главный экран</div></div>
+          <div class="seg two" data-seg="compact_hub" data-type="bool" data-default="true" role="group">
+            <span class="pill"></span>
+            <button type="button" data-v="true" data-i18n="q_compact">Минималистичный</button>
+            <button type="button" data-v="false" data-i18n="q_classic">Классический</button>
+          </div>
+          <div id="quickConfig">
+            <div class="row compact">
+              <div class="txt"><div class="t" data-i18n="q_title"></div></div>
+              <button type="button" id="quickReset" class="quick-reset" data-i18n="q_reset"></button>
+            </div>
+            <div class="quick-editor" id="quickEditor"></div>
+            <div class="d" style="margin:0 16px 14px" data-i18n="q_hint"></div>
+          </div>
+          <div class="row">
+            <div class="txt"><div class="t" id="inlineVolumeTitle" data-i18n="q_inline"></div><div class="d" data-i18n="q_inline_d"></div></div>
+            <label class="sw"><input type="checkbox" data-key="inline_volume" aria-labelledby="inlineVolumeTitle"><span></span></label>
+          </div>
+        </div>
+      </section>
 
       <section>
         <div class="card">
@@ -724,6 +756,7 @@
   </footer>
 
   <script src="i18n.js"></script>
+  <script src="quick.js"></script>
   <script src="spring.js"></script>
   <script src="settings.js"></script>
 </body>

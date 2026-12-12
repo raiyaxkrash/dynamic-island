@@ -19,14 +19,14 @@
 
 <p align="center">
   <a href="#showcase">Showcase</a> &nbsp;•&nbsp;
-  <a href="#features">Features v1.1</a> &nbsp;•&nbsp;
+  <a href="#features">Features v1.2</a> &nbsp;•&nbsp;
   <a href="#controls">Shortcuts &amp; Gestures</a> &nbsp;•&nbsp;
   <a href="#kova-ipc">Kova Bus</a> &nbsp;•&nbsp;
   <a href="#install">Install</a> &nbsp;•&nbsp;
   <a href="#architecture">Architecture</a>
 </p>
 
-<a href="https://github.com/raiyaxkrash/dynamic-island/releases/latest"><img src="https://img.shields.io/badge/⬇_Download_Release-v1.1.0_x64-0A84FF?style=for-the-badge&logoColor=white" alt="Download Release"></a>&nbsp;&nbsp;<a href="https://github.com/raiyaxkrash/kova"><img src="https://img.shields.io/badge/⚡_Install_via-Kova_Launcher-1C1C22?style=for-the-badge" alt="Kova Launcher"></a>
+<a href="https://github.com/raiyaxkrash/dynamic-island/releases/latest"><img src="https://img.shields.io/badge/⬇_Download_Release-v1.2.0_x64-0A84FF?style=for-the-badge&logoColor=white" alt="Download Release"></a>&nbsp;&nbsp;<a href="https://github.com/raiyaxkrash/kova"><img src="https://img.shields.io/badge/⚡_Install_via-Kova_Launcher-1C1C22?style=for-the-badge" alt="Kova Launcher"></a>
 
 </div>
 
@@ -57,7 +57,7 @@
 
 <a id="showcase"></a>
 
-## Interface Showcase — v1.1
+## Interface Showcase — v1.2
 
 <table>
   <tr>
@@ -119,10 +119,10 @@
 </table>
 
 <details>
-<summary><b>⚙️ Settings Studio v1.1 (Live OLED Spring Preview, Quick Profiles &amp; Diagnostics)</b></summary>
+<summary><b>⚙️ Settings Studio v1.2 (Live OLED Spring Preview, Quick Profiles &amp; Diagnostics)</b></summary>
 <br>
 <div align="center">
-  <img src="assets/screenshots/settings.png" alt="Dynamic Island Settings Studio v1.1" width="440">
+  <img src="assets/screenshots/settings.png" alt="Dynamic Island Settings Studio v1.2" width="440">
   <p><sub>Interactive OLED island preview inside Settings (click to feel spring presets), 8 signature accent swatches, 3 one-click profiles (<code>Studio</code> / <code>Minimal</code> / <code>Gamer</code>), top-edge push browser guard, hotkey recorder, and live module diagnostics.</sub></p>
 </div>
 </details>
@@ -131,7 +131,16 @@
 
 <a id="features"></a>
 
-## Features in v1.1
+## Features in v1.2
+
+### Minimal home screen
+
+Click the four squares in the player to open Timer, Clipboard, Shelf and Sound. Click the clock for system activity, the battery for device charge levels or the small cover to return to the player.
+
+Under **Settings → Appearance → Quick actions**, click a shortcut to replace it. Choosing an action already on the panel swaps the two shortcuts. Appearance also lets you switch back to Classic and disable the temporary volume slider that appears when scrolling over the player.
+
+After removing a file or clearing the shelf, you have six seconds to undo the change. The files stay on disk.
+
 
 ### 1. Luxury Media Player & Accurate Artwork
 - **Monolithic OLED aesthetic:** seamless pure-black surface with generous `30–38px` radii, `60×60` artwork, 5-bar equalizer, and open borderless transport controls.
@@ -169,7 +178,7 @@
 | **Mute system audio** | **Middle-click** the island |
 | **Seek ±5s** | **Scroll wheel** over the media progress bar |
 | **Next / previous track** | Two-finger horizontal **touchpad swipe** or transport buttons |
-| **Play / pause** | **Double-click** album art or play/pause button |
+| **Play / pause** | Double-click the title or press play/pause. Click the large cover to collapse in Minimal mode |
 | **Collapse / close QR overlay** | <kbd>Esc</kbd> |
 
 ---
@@ -262,7 +271,7 @@ dynamic-island/
     ├── qr.js           # Zero-dependency ISO/IEC 18004 SVG QR encoder
     ├── island.js       # Shape-shifting state machine, scrubbing, mixer, QR & Kova toasts
     ├── i18n.js         # Full RU / EN localization dictionary
-    ├── settings.html   # Settings Studio v1.1 with Live OLED Preview, Profiles & Diagnostics
+    ├── settings.html   # Settings Studio v1.2 with Live OLED Preview, Profiles & Diagnostics
     └── settings.js     # Interactive preview physics, hotkey recorder & updater UI
 ```
 
