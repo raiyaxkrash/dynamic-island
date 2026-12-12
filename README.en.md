@@ -68,7 +68,7 @@
     <td width="50%" align="center" valign="top">
       <img src="assets/screenshots/home.png" alt="Home Hub and Pomodoro" width="100%">
       <br>
-      <b>🏠 Home Hub, Pomodoro &amp; System Telemetry</b><br>
+      <b>🏠 Classic Home, Pomodoro &amp; System Telemetry</b><br>
       <sub>Clock, focus counter (<code>🍅</code>), quick chips for clipboard, shelf &amp; audio, mic/cam status, CPU/RAM meters, and timer.</sub>
     </td>
   </tr>
@@ -118,6 +118,14 @@
 
 ## 🚀 Key Features
 
+### Minimal home screen
+
+Click the four squares in the player to open Timer, Clipboard, Shelf and Sound. Click the clock for system activity, the battery for device charge levels or the small cover to return to the player.
+
+Under **Settings → Appearance → Quick actions**, click a shortcut to replace it. Choosing an action already on the panel swaps the two shortcuts. Appearance also lets you switch back to Classic and disable the temporary volume slider that appears when scrolling over the player.
+
+After removing a file or clearing the shelf, you have six seconds to undo the change. The files stay on disk.
+
 - **Media & Audio Control:** Works with Spotify, Apple Music, Tidal, YouTube/browsers, mpv, PotPlayer, and any Windows GSMTC source. Downscales cover art in Rust via WIC (`128×128`), switches default audio endpoints in 1 click (`IPolicyConfig`), and toggles Mute on middle-click.
 - **Persistent File Shelf:** Drop files onto the island or click `+ Paste` (`CF_HDROP`), reveal items in File Explorer (`SHOpenFolderAndSelectItems`), or drag them out via native Windows OLE `DoDragDrop`.
 - **RAM-Only Clipboard History:** Stores up to 6 recent text clips in memory while strictly ignoring password manager entries (`ExcludeClipboardContentFromMonitorProcessing`, `CanIncludeInClipboardHistory = 0`).
@@ -138,7 +146,9 @@
 | **Adjust system volume** | **Mouse wheel** over the island *(optionally while collapsed too)* |
 | **Toggle Mute** | **Middle-click** on the island or click `🔇` in the Audio panel |
 | **Next / previous track** | Two-finger **horizontal touchpad swipe** or player buttons |
-| **Play / pause media** | **Double-click** album cover or track title |
+| **Play / pause media** | **Double-click** the track title or, in Classic mode, the cover |
+| **Collapse the player** | Click the large cover in Minimal mode |
+| **Open Sound** | Click the equalizer or the Sound shortcut on the home screen |
 | **Reveal shelf file in Explorer** | **Single-click** file chip on the Shelf *(drag to drop into apps)* |
 
 ---

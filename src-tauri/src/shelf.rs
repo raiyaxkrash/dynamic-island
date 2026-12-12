@@ -19,7 +19,7 @@ use windows::Win32::UI::Shell::{
 };
 use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
 
-const MAX_ITEMS: usize = 8;
+pub(crate) const MAX_ITEMS: usize = 8;
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct ShelfItem {

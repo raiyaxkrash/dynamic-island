@@ -11,9 +11,29 @@ use windows::Win32::System::Registry::{
     RegDeleteKeyValueW, RegGetValueW, RegSetKeyValueW, HKEY_CURRENT_USER, REG_SZ, RRF_RT_REG_SZ,
 };
 
+const DEFAULT_ACTIONS: [&str; 4] = ["timer", "clips", "shelf", "audio"];
+
+fn read_actions<'de, D: serde::Deserializer<'de>>(d: D) -> Result<[String; 4], D::Error> {
+    // Повреждённая или устаревшая раскладка не должна сбрасывать остальные настройки.
+    let value = serde_json::Value::deserialize(d)?;
+    if let Ok(items) = serde_json::from_value::<[String; 4]>(value) {
+        if items.iter().enumerate().all(|(i, item)| {
+            matches!(item.as_str(), "timer" | "clips" | "shelf" | "audio" | "devices" | "stats" | "mixer" | "settings")
+                && !items[..i].contains(item)
+        }) {
+            return Ok(items);
+        }
+    }
+    Ok(DEFAULT_ACTIONS.map(String::from))
+}
+
 #[derive(Serialize, Deserialize, Clone, Debug)]
 #[serde(default)]
 pub struct Settings {
+    pub compact_hub: bool,
+    #[serde(deserialize_with = "read_actions")]
+    pub quick_actions: [String; 4],
+    pub inline_volume: bool,
     /// Показывать «Скопировано».
     pub clipboard: bool,
     /// Точки «микрофон / камера включены».
@@ -112,6 +132,9 @@ impl Settings {
 impl Default for Settings {
     fn default() -> Self {
         Self {
+            compact_hub: true,
+            quick_actions: DEFAULT_ACTIONS.map(String::from),
+            inline_volume: true,
             clipboard: true,
             privacy: true,
             sounds: true,
@@ -354,6 +377,26 @@ pub fn set_autostart(on: bool) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn quick_actions_migrate_and_round_trip() {
+        let old: Settings = serde_json::from_str(r#"{"lang":"en"}"#).unwrap();
+        assert!(old.compact_hub && old.inline_volume);
+        assert_eq!(old.quick_actions, DEFAULT_ACTIONS);
+        for invalid in [r#"["audio","audio","clips","shelf"]"#, r#"["timer"]"#,
+                        r#"["stats","unknown","audio","timer"]"#, "null"] {
+            let json = format!(r#"{{"lang":"en","quick_actions":{invalid}}}"#);
+            let s: Settings = serde_json::from_str(&json).unwrap();
+            assert_eq!(s.quick_actions, DEFAULT_ACTIONS);
+            assert_eq!(s.lang, "en");
+        }
+        let mut s = old;
+        s.quick_actions = ["devices", "stats", "mixer", "settings"].map(String::from);
+        s.compact_hub = false;
+        let saved: Settings = serde_json::from_value(serde_json::to_value(&s).unwrap()).unwrap();
+        assert_eq!(saved.quick_actions, s.quick_actions);
+        assert!(!saved.compact_hub);
+    }
 
     #[test]
     fn autostart_path_matching() {

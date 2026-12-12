@@ -9,6 +9,18 @@
   const pdots = $('pdots');
   const views = [...document.querySelectorAll('.view')];
   const $$home = document.querySelector('.v-home');
+  const quick = window.DI_QUICK;
+  $('eqButton').insertAdjacentHTML('beforeend', quick.icon('audio'));
+  const minimal = () => st.settings.compact_hub !== false;
+  const panelCovers = [];
+  for (const header of document.querySelectorAll('.p-head')) {
+    const cover = document.createElement('button');
+    cover.type = 'button';
+    cover.className = 'art hub-cover empty';
+    cover.dataset.a = 'show-media';
+    header.append(cover);
+    panelCovers.push(cover);
+  }
   const mediaRestore = $('mediaRestore');
   const L = () => I18N.resolveLang(st.settings.lang);
   const T = (k, v) => I18N.t(L(), k, v);
@@ -24,9 +36,10 @@
     idle: [124, 30, 15],
     mini: [206, 32, 16],
     tmini: [150, 32, 16],
-    home: [480, 116, 30],
+    home: [500, 116, 30],
     music: [392, 166, 38],
     audio: [384, 120, 26],
+    devices: [404, 150, 28],
     shelf: [412, 132, 28],
     clips: [412, 132, 28],
     peek: [330, 54, 27],
@@ -51,6 +64,7 @@
   document.querySelectorAll('.eq').forEach((e) => { e.innerHTML = '<i><b></b></i>'.repeat(5); });
   // каждый экран сразу своего размера: остров при росте «открывает» его, текст не прыгает
   for (const v of views) {
+    v.inert = true;
     const [w, h] = SIZE[v.dataset.view];
     v.style.width = w + 'px';
     v.style.height = h + 'px';
@@ -69,6 +83,7 @@
     pending: false,
     hud: null,
     device: null,
+    peripherals: [],
     shelf: [],
     clips: [],
     update: null,
@@ -85,6 +100,10 @@
   let hudTimer = null;
   let hoverTimer = null;
   let wheelUntil = 0;
+  let volumeTimer;
+  let inlineVolume = false;
+  let audioParent = false;
+  let undoTimer;
   let lastRect = '';
   let customOpen = false;
   let customMin = 10;
@@ -168,7 +187,10 @@
   function requestView(v) {
     if (v === curView && !nextView) return;
     if (v === nextView) return;
-    for (const el of views) if (el.dataset.view === curView) el.classList.remove('on');
+    for (const el of views) if (el.dataset.view === curView) {
+      el.classList.remove('on');
+      el.inert = true;
+    }
     curView = '';
     nextView = v;
     nextAt = performance.now() + 200;
@@ -191,7 +213,10 @@
   }
   function showView() {
     if (!nextView) return;
-    for (const el of views) el.classList.toggle('on', el.dataset.view === nextView);
+    for (const el of views) {
+      el.inert = el.dataset.view !== nextView;
+      el.classList.toggle('on', !el.inert);
+    }
     curView = nextView;
     nextView = '';
   }
@@ -215,8 +240,15 @@
       return [showClk && st.settings.clock_seconds ? 140 : 124, 30, 15];
     }
     if (m === 'mini') return MINI_SIZES[st.settings.capsule_size] || MINI_SIZES.normal;
-    if (m === 'home') return [480, measureHeight($$home), 30];
+    if (m === 'home' && minimal()) return [392, 166, 38];
+    if (m === 'home') return [500, measureHeight($$home), 30];
+    if (minimal() && ['audio', 'devices', 'shelf', 'clips'].includes(m)) {
+      const el = document.querySelector(`[data-view="${m}"]`);
+      const max = Math.min(208, Math.floor((innerHeight - topMargin() - 3) / uiScale()));
+      return [392, Math.max(166, measureHeight(el, max)), 32];
+    }
     if (m === 'audio') return [384, measureHeight(document.querySelector('[data-view="audio"]'), 172), 26];
+    if (m === 'devices') return [404, measureHeight(document.querySelector('[data-view="devices"]'), 224), 28];
     if (m === 'shelf') return [412, measureHeight(document.querySelector('[data-view="shelf"]'), 172), 28];
     if (m === 'clips') return [412, measureHeight(document.querySelector('[data-view="clips"]'), 172), 28];
     return SIZE[m];
@@ -260,6 +292,7 @@
     const expanded = st.hover || st.pinned;
     if (st.hud && (st.hud.force || !expanded)) return st.hud.type;
     if (expanded) {
+      if (st.subview === 'timer' || st.subview === 'stats') return 'home';
       if (st.subview) return st.subview;
       return st.media.active && !st.mediaHidden && !st.preferHome ? 'music' : 'home';
     }
@@ -270,6 +303,13 @@
 
   function render() {
     const m = mode();
+    if (inlineVolume && (m !== 'music' || st.settings.inline_volume === false)) hideVolume();
+    island.classList.toggle('minimal', minimal());
+    island.dataset.panel = st.subview || '';
+    if (m === 'home' && minimal()) {
+      $('quickTitle').textContent = T(st.subview === 'stats' ? 'q_stats' : 'q_timer');
+    }
+    for (const cover of panelCovers) cover.hidden = !minimal() || !st.media.active;
     const v = VIEW[m] || m;
     const capOnly = !!st.settings.capsule_only;
     island.dataset.mode = m;
@@ -277,8 +317,11 @@
     island.classList.toggle('playing', !!st.media.playing && !st.mediaHidden);
     island.classList.toggle('drag-over', !capOnly && !!st.dragHover);
     mediaRestore.hidden = !(st.media.active && (st.mediaHidden || st.preferHome));
+    if (['home','audio','devices','shelf','clips'].includes(m)) {
+      document.querySelector(`[data-view="${m}"]`).style.width = (minimal() ? 392 : SIZE[m][0]) + 'px';
+    }
     const [w, h, r] = sizeOf(m);
-    if (m === 'idle' || m === 'mini' || m === 'tmini' || m === 'home' || m === 'audio' || m === 'shelf' || m === 'clips') {
+    if (m === 'idle' || m === 'mini' || m === 'tmini' || m === 'home' || m === 'audio' || m === 'devices' || m === 'shelf' || m === 'clips') {
       const viewEl = document.querySelector(`[data-view="${m}"]`);
       if (viewEl) {
         viewEl.style.width = w + 'px';
@@ -366,13 +409,13 @@
     const idleClk = document.querySelector('.idle-clk');
     if (idleClk) idleClk.textContent = capsuleFlash || clockText;
     const date = d.toLocaleDateString(lang === 'en' ? 'en-US' : 'ru-RU', { weekday: 'short', day: 'numeric', month: 'short' });
-    setLive('date', st.pomodoros ? `${date} · 🍅 ${st.pomodoros}` : date);
+    setLive('date', !minimal() && st.pomodoros ? `${date} · 🍅 ${st.pomodoros}` : date);
 
     const running = timer.running();
     island.classList.toggle('has-timer', running);
     island.classList.toggle('tpaused', running && timer.paused);
-    $('presets').classList.toggle('away', running || customOpen);
-    $('tCustom').classList.toggle('away', running || !customOpen);
+    $('presets').classList.toggle('away', running || (!minimal() && customOpen));
+    $('tCustom').classList.toggle('away', running || (!minimal() && !customOpen));
     $('tRun').classList.toggle('away', !running);
     if (running) {
       const left = timer.left();
@@ -424,6 +467,10 @@
   }
   function startTimer(min, kind) {
     customOpen = false;
+    if (st.subview === 'timer') {
+      st.subview = null;
+      st.preferHome = false;
+    }
     timer.total = min * 60;
     timer.min = min;
     timer.end = Date.now() + timer.total * 1000;
@@ -457,7 +504,12 @@
     saveTimer();
     live();
   }
-  function stopTimer() { timer.total = 0; saveTimer(); render(); }
+  function stopTimer() {
+    timer.total = 0;
+    if (st.subview === 'timer') st.subview = null;
+    saveTimer();
+    render();
+  }
   function finishTimer() {
     const kind = timer.kind;
     const min = Math.round(timer.total / 60);
@@ -519,7 +571,7 @@
   }
 
   function tickProgress() {
-    if (seeking) return;
+    if (seeking || inlineVolume) return;
     const m = st.media;
     const bar = $('bar');
     if (!m.active || !m.dur) { bar.classList.add('off'); return; }
@@ -635,6 +687,37 @@
   }
 
   // ---------- клики и жесты ----------
+  function panelBack() {
+    if (st.subview === 'devices' && audioParent) {
+      audioParent = false;
+      openAudioPanel(audioTab);
+      return;
+    }
+    if (st.subview === 'audio' && minimal() && audioTab === 'mixer' && !directMixer) {
+      switchAudioTab('devices');
+      return;
+    }
+    customOpen = false;
+    st.subview = null;
+    render();
+  }
+
+  function collapse() {
+    clearTimeout(hoverTimer);
+    st.pinned = st.hover = st.pending = st.preferHome = false;
+    st.subview = null;
+    clearHud();
+  }
+
+  function changeShelf(command, args) {
+    invoke(command, args).then(() => {
+      clearTimeout(undoTimer);
+      $('shelfUndo').hidden = false;
+      render();
+      undoTimer = setTimeout(() => { $('shelfUndo').hidden = true; render(); }, 6000);
+    }).catch(() => {});
+  }
+
   island.addEventListener('click', (e) => {
     if (!st.hover && !st.pinned && island.dataset.mode !== 'done' && (st.settings.expand_mode === 'click')) {
       st.hover = true;
@@ -646,7 +729,16 @@
     const b = e.target.closest('[data-a]');
     if (!b) return;
     const a = b.dataset.a;
-    if (a === 'tpause') pauseTimer();
+    if (a === 'collapse') { if (minimal()) collapse(); }
+    else if (a === 'open-timer') {
+      if (minimal()) { st.subview = 'timer'; customOpen = false; }
+      else st.preferHome = true;
+      render();
+    }
+    else if (a === 'open-stats') {
+      if (minimal() && st.settings.sysload !== false) { st.subview = 'stats'; render(); }
+    }
+    else if (a === 'tpause') pauseTimer();
     else if (a === 'tstop') stopTimer();
     else if (a === 'tplus') addMinute();
     else if (a === 'tcustom-open') { customOpen = true; live(); }
@@ -670,7 +762,19 @@
     else if (a === 'settings') invoke('open_settings').catch(() => {});
     else if (a === 'privacy-settings') invoke('open_privacy_settings').catch(() => {});
     else if (a === 'sound-settings') invoke('open_sound_settings').catch(() => {});
-    else if (a === 'open-audio') openAudioPanel();
+    else if (a === 'open-audio' || a === 'open-mixer') {
+      directMixer = a === 'open-mixer';
+      openAudioPanel(directMixer ? 'mixer' : 'devices');
+    }
+    else if (a === 'audio-toggle') {
+      directMixer = false;
+      switchAudioTab(audioTab === 'devices' ? 'mixer' : 'devices');
+    }
+    else if (a === 'open-devices') {
+      audioParent = st.subview === 'audio';
+      openDevicesPanel();
+    }
+    else if (a === 'devices-refresh') refreshDevicesPanel();
     else if (a === 'audio-tab') switchAudioTab(b.dataset.tab);
     else if (a === 'app-mute') {
       const pid = +b.dataset.pid;
@@ -688,7 +792,7 @@
     }
     else if (a === 'open-shelf') { st.subview = 'shelf'; render(); }
     else if (a === 'open-clips') { st.subview = 'clips'; render(); }
-    else if (a === 'panel-back') { st.subview = null; render(); }
+    else if (a === 'panel-back') panelBack();
     else if (a === 'mute-toggle') invoke('volume_mute_toggle').catch(() => {});
     else if (a === 'mic-mute-toggle') invoke('mic_mute_toggle').catch(() => {});
     else if (a === 'toggle-dnd') {
@@ -710,11 +814,26 @@
       }
     }
     else if (a === 'set-audio-dev') {
-      invoke('set_audio_device', { id: b.dataset.id }).then(() => { st.subview = null; render(); }).catch(() => {});
+      const failed = () => {
+        if (st.subview !== 'audio' || audioTab !== 'devices') return;
+        $('audioError').textContent = T('q_failed');
+        $('audioError').hidden = false;
+        render();
+      };
+      invoke('set_audio_device', { id: b.dataset.id }).then((ok) => {
+        if (!ok) { failed(); return; }
+        if (st.subview === 'audio' && audioTab === 'devices') panelBack();
+      }).catch(failed);
     }
     else if (a === 'shelf-paste') invoke('shelf_from_clipboard').catch(() => {});
-    else if (a === 'shelf-clear') invoke('shelf_clear').catch(() => {});
-    else if (a === 'shelf-remove') invoke('shelf_remove', { path: b.dataset.path }).catch(() => {});
+    else if (a === 'shelf-clear') changeShelf('shelf_clear', {});
+    else if (a === 'shelf-remove') changeShelf('shelf_remove', { path: b.dataset.path });
+    else if (a === 'shelf-undo') {
+      clearTimeout(undoTimer);
+      $('shelfUndo').hidden = true;
+      invoke('shelf_undo').catch(() => {});
+      render();
+    }
     else if (a === 'clips-clear') invoke('clips_clear').catch(() => {});
     else if (a === 'clip-pin') {
       e.stopPropagation();
@@ -747,6 +866,7 @@
     else if (a === 'show-media' || a === 'go-music') {
       st.preferHome = false;
       st.mediaHidden = false;
+      st.subview = null;
       render();
     }
     else media(a);
@@ -757,7 +877,7 @@
   }, { passive: true });
   // двойной клик по обложке или названию: пауза; средняя кнопка по острову: Mute
   $('mTop').addEventListener('dblclick', (e) => {
-    if (!e.target.closest('button')) media('toggle');
+    if (!e.target.closest('button') || (!minimal() && e.target.closest('#musicCover'))) media('toggle');
   });
   island.addEventListener('auxclick', (e) => {
     if (e.button === 1) {
@@ -789,6 +909,7 @@
       invoke('step_brightness', { delta: e.deltaY < 0 ? 5 : -5 }).catch(() => {});
       return;
     }
+    if (canInlineVolume()) showVolume();
     invoke('volume_step', { delta: e.deltaY < 0 ? 0.02 : -0.02 }).catch(() => {});
   }, { passive: true });
 
@@ -796,6 +917,29 @@
   let volDragging = false;
   let volSendAt = 0;
   const aVolHit = $('aVolHit');
+  $('inlineMute').innerHTML = $('muteBtn').innerHTML;
+  $('inlineMute').classList.add('mute-btn');
+  function canInlineVolume() {
+    return st.settings.inline_volume !== false && island.dataset.mode === 'music' && !seeking;
+  }
+  function hideVolume() {
+    clearTimeout(volumeTimer);
+    inlineVolume = false;
+    $('bar').classList.remove('inline-volume');
+    tickProgress();
+  }
+  function showVolume() {
+    if (!st.volume) return;
+    inlineVolume = true;
+    $('bar').classList.remove('off');
+    $('bar').classList.add('inline-volume');
+    const level = st.volume.muted ? 0 : st.volume.level;
+    $('inlineMute').classList.toggle('muted', !level);
+    $('tLeft').textContent = level + '%';
+    $('fill').style.transform = `scaleX(${level / 100})`;
+    clearTimeout(volumeTimer);
+    volumeTimer = setTimeout(hideVolume, 1300);
+  }
   function paintAudioVol(level, muted) {
     const muteBtn = $('muteBtn');
     if (muteBtn) muteBtn.classList.toggle('muted', !!muted || level === 0);
@@ -913,6 +1057,7 @@
     }
     if (p.saver) tip += ` · ${T('batt_saver')}`;
     batt.title = tip;
+    if (st.subview === 'devices') renderDevicesList();
 
     if (initial || !prev || !p.battery) { render(); return; }
     if (!prev.ac && p.ac) { $('chLbl').textContent = T('charging'); setHud('charge', 2800); }
@@ -948,9 +1093,45 @@
     setHud('clip', 1800);
   }
 
+  function buildQuickGrid() {
+    const buttons = quick.layout(st.settings).map(key => {
+      const b = document.createElement('button');
+      const disabled = (key === 'clips' && st.settings.clipboard === false) ||
+        (key === 'stats' && st.settings.sysload === false);
+      b.type = 'button';
+      b.dataset.a = disabled || key === 'settings' ? 'settings' : 'open-' + key;
+      b.dataset.key = key;
+      b.classList.toggle('inactive', disabled);
+      b.title = disabled ? T('q_disabled') : T('q_' + key);
+      b.innerHTML = '<span class="quick-icon">' + quick.icon(key) + '</span>';
+      const label = document.createElement('span');
+      label.className = 'quick-label';
+      label.textContent = T('q_' + key);
+      b.append(label);
+      if (key === 'timer') {
+        const time = document.createElement('span');
+        time.dataset.live = 'tleft';
+        b.append(time);
+      }
+      return b;
+    });
+    $('quickGrid').replaceChildren(...buttons);
+  }
+
   function applyLocale() {
     document.documentElement.lang = L();
+    buildQuickGrid();
+    syncAudioTabs();
+    for (const cover of panelCovers) cover.title = cover.ariaLabel = T('restore_player');
+    for (const btn of document.querySelectorAll('[data-a="panel-back"]')) btn.ariaLabel = T('back');
+    $('clockBtn').disabled = !minimal() || st.settings.sysload === false;
+    $('clockBtn').title = $('clockBtn').disabled ? '' : T('q_stats');
+    $('inlineMute').title = $('inlineMute').ariaLabel = T('mute_toggle');
+    $('eqButton').title = $('eqButton').ariaLabel = T('audio_title');
+    $('musicCover').title = $('musicCover').ariaLabel = minimal() ? T('q_collapse') : T('toggle_play');
+    document.querySelector('.mchip').ariaLabel = T('q_timer');
     document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = T(el.dataset.i18n); });
+    if (minimal()) document.querySelector('[data-i18n="shelf_title"]').textContent = T('q_shelf');
     document.querySelectorAll('[data-i18n-min]').forEach((el) => { el.textContent = T('min_short', { n: el.dataset.i18nMin }); });
     $('tCustomVal').textContent = T('min_short', { n: customMin });
     const pomoBtn = $('pomoPresetBtn');
@@ -964,7 +1145,7 @@
     $('privLine').title = T('privacy_tip');
     $('mediaRestore').title = $('mediaRestore').ariaLabel = T('restore_player');
     const hubBtn = $('musicHubBtn');
-    if (hubBtn) hubBtn.title = hubBtn.ariaLabel = T('hide_player');
+    if (hubBtn) hubBtn.title = hubBtn.ariaLabel = T(minimal() ? 'q_title' : 'hide_player');
     $('soundSettingsBtn').title = $('soundSettingsBtn').ariaLabel = T('sound_settings');
     $('muteBtn').title = $('muteBtn').ariaLabel = T('mute_toggle');
     $('shelfBtn').title = $('shelfBtn').ariaLabel = T('shelf_open');
@@ -990,11 +1171,17 @@
       $('privLine').textContent = parts.join(' · ');
     }
     if (st.device) applyDevice(st.device, true);
+    if (st.peripherals) applyPeripherals(st.peripherals, true);
+    const audioBattBtn = $('audioBattBtn');
+    if (audioBattBtn) audioBattBtn.title = audioBattBtn.ariaLabel = T('devices_title');
     if (st.media && st.media.active) applyMedia(st.media, true);
   }
 
   function applySettings(v) {
     st.settings = v || st.settings;
+    if ((!minimal() && ['timer','stats'].includes(st.subview)) ||
+        (st.subview === 'stats' && st.settings.sysload === false) ||
+        (st.subview === 'clips' && st.settings.clipboard === false)) st.subview = null;
     reduceMotion = st.settings.animations === false;
     if (st.settings.dwell_ms) DWELL.busy = st.settings.dwell_ms;
     if (typeof st.settings.dnd === 'boolean') {
@@ -1015,6 +1202,7 @@
     const tb = $('tipsBar');
     if (tb) tb.hidden = !!st.settings.seen_tips;
     if (st.device) $('devChip').hidden = st.settings.devices === false;
+    $('periphChip').hidden = st.settings.devices === false || !st.peripherals.length;
     $('clipsBtn').hidden = st.settings.clipboard === false || st.clips.length === 0;
     lastRect = '';
     applyLocale();
@@ -1023,13 +1211,214 @@
     document.body.classList.toggle('no-motion', reduceMotion);
   }
 
-  // ---------- наушники и колонки ----------
+  // ---------- наушники, колонки, мыши и заряд ----------
   const DEV_ICON = {
     headphones: '<svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="3" y="14" width="4.5" height="7" rx="2" fill="currentColor"/><rect x="16.5" y="14" width="4.5" height="7" rx="2" fill="currentColor"/></svg>',
     headset: '<svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="3" y="13" width="4.5" height="6.5" rx="2" fill="currentColor"/><rect x="16.5" y="13" width="4.5" height="6.5" rx="2" fill="currentColor"/><path d="M19 19.5c0 1.5-2 2.5-5 2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
     display: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 20h8M12 16v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
     speakers: '<svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="14" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor"/></svg>',
+    mouse: '<svg viewBox="0 0 24 24"><rect x="6.5" y="3" width="11" height="18" rx="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 6.5v3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    keyboard: '<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 10.5h.01M10.5 10.5h.01M14 10.5h.01M17 10.5h.01M8 13.5h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    gamepad: '<svg viewBox="0 0 24 24"><path d="M6.5 8.5h11a3.5 3.5 0 0 1 3.4 4.2l-.9 4.1a2 2 0 0 1-3.3 1l-2.1-1.9h-5.2l-2.1 1.9a2 2 0 0 1-3.3-1l-.9-4.1a3.5 3.5 0 0 1 3.4-4.2Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 11.5v2.5M7.25 12.75h2.5M15.5 12h.01M17 13.5h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    laptop: '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2 18.5h20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    device: '<svg viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="10" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M21 10.5v3M8.5 10v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
   };
+
+  function showDeviceHud(opts) {
+    $('devIco').innerHTML = DEV_ICON[opts.kind] || DEV_ICON.device;
+    $('devName').textContent = opts.title;
+    $('devSub').textContent = opts.sub || '';
+    const box = $('devBatt');
+    const has = typeof opts.percent === 'number';
+    box.hidden = !has;
+    if (has) {
+      $('devPct').textContent = opts.percent;
+      box.classList.toggle('low', opts.percent <= 20 && !opts.charging);
+      const ring = box.querySelector('.dfg');
+      ring.style.strokeDashoffset = '50.27';
+      requestAnimationFrame(() => requestAnimationFrame(() => { ring.style.strokeDashoffset = (50.27 * (1 - opts.percent / 100)).toFixed(2); }));
+    }
+    if (!st.hover && !st.pinned) setHud('device', opts.ms || 3400, !!opts.force);
+  }
+
+  let knownPeriphIds = null;
+  const seenLowPeriph = new Set();
+
+  function pickChipPeripheral(list) {
+    if (!list || !list.length) return null;
+    const critical = list.find((d) => !d.charging && d.percent <= 20);
+    if (critical) return critical;
+    const audioName = (st.device && st.device.name || '').toLowerCase();
+    const other = list.find((d) => {
+      const n = (d.name || '').toLowerCase();
+      return !audioName || (!n.includes(audioName) && !audioName.includes(n));
+    });
+    return other || list[0];
+  }
+
+  function formatAge(secs) {
+    if (!secs || secs < 60) return T('dev_cached_s');
+    return T('dev_cached_m', { m: Math.max(1, Math.round(secs / 60)) });
+  }
+
+  function renderDevicesList() {
+    const box = $('devicesList');
+    const empty = $('devicesEmpty');
+    if (!box || !empty) return;
+    box.innerHTML = '';
+
+    const rows = [];
+    for (const d of (st.peripherals || [])) {
+      rows.push(d);
+    }
+    if (st.power && st.power.battery) {
+      rows.push({
+        id: 'acpi:laptop',
+        name: T('dev_laptop'),
+        kind: 'laptop',
+        bus: 'ACPI',
+        percent: st.power.percent,
+        charging: !!st.power.ac,
+        cached: false,
+        ageSecs: 0,
+      });
+    }
+
+    empty.hidden = rows.length > 0;
+    for (const d of rows) {
+      const row = document.createElement('div');
+      const isLow = !d.charging && d.percent <= 20;
+      const isWarn = !d.charging && !isLow && d.percent <= 35;
+      const cls = d.charging ? 'is-chg' : isLow ? 'is-low' : isWarn ? 'is-warn' : 'is-ok';
+      row.className = 'dev-row ' + cls;
+
+      const ico = document.createElement('div');
+      ico.className = 'dev-row-ico';
+      ico.innerHTML = DEV_ICON[d.kind] || DEV_ICON.device;
+
+      const meta = document.createElement('div');
+      meta.className = 'dev-row-meta';
+      const name = document.createElement('div');
+      name.className = 'dev-row-name';
+      name.textContent = d.name;
+
+      const sub = document.createElement('div');
+      sub.className = 'dev-row-sub';
+      const tag = document.createElement('span');
+      tag.className = 'tag-bus';
+      tag.textContent = d.bus || 'BT';
+      const stat = document.createElement('span');
+      stat.className = 'dev-row-stat';
+      if (d.charging) stat.textContent = T('dev_charging_now');
+      else if (d.cached) stat.textContent = formatAge(d.ageSecs);
+      else if (isLow) stat.textContent = T('dev_low_warn');
+      else if (d.kind === 'laptop') stat.textContent = T('dev_on_battery');
+      else stat.textContent = T('dev_active');
+      sub.append(tag, stat);
+      meta.append(name, sub);
+
+      const meter = document.createElement('div');
+      meter.className = 'dev-row-meter';
+      const fill = document.createElement('div');
+      fill.className = 'dev-row-fill';
+      fill.style.width = Math.max(2, Math.min(100, d.percent)) + '%';
+      meter.appendChild(fill);
+
+      const pct = document.createElement('div');
+      pct.className = 'dev-row-pct';
+      pct.textContent = d.percent + '%';
+
+      row.append(ico, meta, meter, pct);
+      box.appendChild(row);
+    }
+  }
+
+  function applyPeripherals(list, initial) {
+    list = Array.isArray(list) ? list : [];
+    st.peripherals = list;
+
+    const chip = $('periphChip');
+    const featured = pickChipPeripheral(list);
+    if (chip) {
+      const enabled = st.settings.devices !== false;
+      chip.hidden = !enabled || !featured;
+      if (featured) {
+        $('periphChipIco').innerHTML = DEV_ICON[featured.kind] || DEV_ICON.device;
+        $('periphChipPct').textContent = featured.percent + '%';
+        const more = $('periphChipMore');
+        more.hidden = list.length <= 1;
+        if (list.length > 1) more.textContent = '+' + (list.length - 1);
+        chip.classList.toggle('low', !featured.charging && featured.percent <= 20);
+        chip.classList.toggle('warn', !featured.charging && featured.percent > 20 && featured.percent <= 35);
+        chip.title = list.map((d) => `${d.name}: ${d.percent}%${d.charging ? ' ⚡' : ''}`).join('\n') || T('dev_periph_tip');
+      }
+    }
+
+    if (st.subview === 'devices') {
+      renderDevicesList();
+      render();
+    }
+
+    if (initial || knownPeriphIds === null) {
+      knownPeriphIds = new Set(list.map((d) => d.id));
+      for (const d of list) {
+        if (!d.charging && d.percent <= 20) seenLowPeriph.add(d.id);
+      }
+      render();
+      return;
+    }
+
+    const enabled = st.settings.devices !== false;
+    let hudShown = false;
+    for (const d of list) {
+      if (d.charging || d.percent > 25) seenLowPeriph.delete(d.id);
+      if (!enabled || hudShown) continue;
+      if (!d.charging && d.percent <= 20 && !seenLowPeriph.has(d.id)) {
+        seenLowPeriph.add(d.id);
+        showDeviceHud({
+          kind: d.kind,
+          title: T('dev_charge_soon', { name: d.name }),
+          sub: T('dev_left_pct', { p: d.percent }),
+          percent: d.percent,
+          charging: false,
+          ms: 4200,
+        });
+        hudShown = true;
+      } else if (!knownPeriphIds.has(d.id) && (d.kind === 'mouse' || d.kind === 'keyboard' || d.kind === 'gamepad')) {
+        const plural = false;
+        showDeviceHud({
+          kind: d.kind,
+          title: d.name,
+          sub: plural ? T('connected_pl') : T('connected_sg'),
+          percent: d.percent,
+          charging: d.charging,
+          ms: 3400,
+        });
+        hudShown = true;
+      }
+    }
+    knownPeriphIds = new Set(list.map((d) => d.id));
+    render();
+  }
+
+  async function openDevicesPanel() {
+    st.subview = 'devices';
+    renderDevicesList();
+    render();
+    const list = await invoke('get_devices_battery', { force: false }).catch(() => null);
+    if (Array.isArray(list)) applyPeripherals(list, true);
+  }
+
+  async function refreshDevicesPanel() {
+    const btn = $('devRefreshBtn');
+    if (btn) btn.classList.add('busy');
+    try {
+      const list = await invoke('get_devices_battery', { force: true }).catch(() => null);
+      if (Array.isArray(list)) applyPeripherals(list, true);
+    } finally {
+      if (btn) btn.classList.remove('busy');
+    }
+  }
   function applyDevice(d, initial) {
     if (!d || !d.name) return;
     st.device = d;
@@ -1063,7 +1452,14 @@
   }
 
   let audioTab = 'devices';
+  let directMixer = false;
   function syncAudioTabs() {
+    $('audioError').hidden = true;
+    $('audioTitle').textContent = T(audioTab === 'devices' ? 'q_audio' : 'q_mixer');
+    const toggle = $('audioSwitch');
+    const key = audioTab === 'devices' ? 'mixer' : 'audio';
+    toggle.innerHTML = quick.icon(key);
+    toggle.title = toggle.ariaLabel = T('q_' + key);
     document.querySelectorAll('#audioTabs .atab').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.tab === audioTab);
     });
@@ -1082,6 +1478,12 @@
       btn.dataset.id = dev.id;
       btn.innerHTML = `${DEV_ICON[dev.kind] || DEV_ICON.speakers}<span class="adev-name"></span>${dev.active ? '<span class="adev-chk">✓</span>' : ''}`;
       btn.querySelector('.adev-name').textContent = dev.name;
+      if (dev.active && st.settings.devices !== false && typeof st.device?.battery === 'number') {
+        const pct = document.createElement('span');
+        pct.className = 'active-battery';
+        pct.textContent = st.device.battery + '%';
+        btn.querySelector('.adev-name').after(pct);
+      }
       box.appendChild(btn);
     }
   }
@@ -1162,9 +1564,11 @@
     else await loadAudioDevices();
     render();
   }
-  async function openAudioPanel() {
+  async function openAudioPanel(tab = 'devices') {
+    audioTab = tab;
     st.subview = 'audio';
     syncAudioTabs();
+    render();
     const bRow = $('aBrightRow');
     invoke('get_brightness').then((lvl) => {
       if (bRow) bRow.hidden = typeof lvl !== 'number';
@@ -1400,8 +1804,7 @@
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       if (st.subview) {
-        st.subview = null;
-        render();
+        panelBack();
       } else if (st.pinned || st.hover) {
         st.pinned = false;
         st.hover = false;
@@ -1434,6 +1837,17 @@
   // ---------- перемотка по полоске прогресса ----------
   const seekEl = $('seek');
   let seeking = false;
+  let adjustingVolume = false;
+  function adjustVolume(e, commit) {
+    const level = seekFraction(e);
+    $('fill').style.transform = `scaleX(${level})`;
+    $('tLeft').textContent = Math.round(level * 100) + '%';
+    const now = performance.now();
+    if (commit || now - volSendAt > 35) {
+      volSendAt = now;
+      invoke('volume_set', { level }).catch(() => {});
+    }
+  }
   function seekFraction(e) {
     const r = seekEl.getBoundingClientRect();
     return Math.min(Math.max((e.clientX - r.left) / r.width, 0), 1);
@@ -1445,14 +1859,37 @@
     $('tLeft').textContent = '-' + fmt(Math.floor(m.dur - f * m.dur));
   }
   seekEl.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    if (inlineVolume) {
+      adjustingVolume = true;
+      clearTimeout(volumeTimer);
+      seekEl.classList.add('drag');
+      seekEl.setPointerCapture(e.pointerId);
+      adjustVolume(e, true);
+      return;
+    }
     if (!st.media.active || !st.media.dur) return;
     seeking = true;
     seekEl.classList.add('drag');
     seekEl.setPointerCapture(e.pointerId);
     previewSeek(seekFraction(e));
   });
-  seekEl.addEventListener('pointermove', (e) => { if (seeking) previewSeek(seekFraction(e)); });
+  seekEl.addEventListener('pointermove', (e) => {
+    if (adjustingVolume) adjustVolume(e, false);
+    else if (seeking) previewSeek(seekFraction(e));
+  });
+  seekEl.addEventListener('lostpointercapture', () => {
+    if (adjustingVolume) hideVolume();
+    seeking = adjustingVolume = false;
+    seekEl.classList.remove('drag');
+  });
   seekEl.addEventListener('pointerup', (e) => {
+    if (adjustingVolume) {
+      adjustingVolume = false;
+      adjustVolume(e, true);
+      volumeTimer = setTimeout(hideVolume, 1300);
+      return;
+    }
     if (!seeking) return;
     seeking = false;
     seekEl.classList.remove('drag');
@@ -1549,6 +1986,7 @@
   listen('clipboard', (e) => applyClipboard(e.payload));
   listen('settings', (e) => applySettings(e.payload));
   listen('device', (e) => applyDevice(e.payload, false));
+  listen('devices', (e) => applyPeripherals(e.payload, false));
   listen('layout', (e) => applyLayout(e.payload));
   listen('caps', (e) => applyCaps(e.payload));
   listen('screen', () => { lastRect = ''; render(); });
@@ -1556,7 +1994,9 @@
   listen('stats', (e) => { st.pomodoros = (e.payload && e.payload.pomodoros) || 0; live(); });
   listen('volume', (e) => {
     applyVolume(e.payload);
-    if (!e.payload.silent) setHud('volume', 1600, Date.now() < wheelUntil);
+    if (adjustingVolume) return;
+    if (canInlineVolume() && (inlineVolume || Date.now() < wheelUntil)) showVolume();
+    else if (!e.payload.silent && st.subview !== 'audio') setHud('volume', 1600, Date.now() < wheelUntil);
   });
   listen('mic-mute', (e) => applyMicMute(e.payload));
   listen('brightness', (e) => {
@@ -1610,6 +2050,7 @@
     if (s['mic-mute']) applyMicMute(s['mic-mute']);
     if (s.privacy) applyPrivacy(s.privacy);
     if (s.device) applyDevice(s.device, true);
+    if (s.devices) applyPeripherals(s.devices, true);
     if (s.shelf) applyShelf(s.shelf);
     if (s.clips) applyClips(s.clips);
     if (s.update) applyUpdate(s.update);

@@ -95,6 +95,14 @@
     .t { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--fg); }
     .d { font-size: 12px; line-height: 16px; color: var(--dim); margin-top: 2px; font-variant-numeric: tabular-nums; }
     .d.err { color: var(--warn); }
+    .quick-editor { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; background:#000; color:#eee; border-radius:24px; padding:12px 8px; margin:4px 16px 14px; }
+    .quick-editor label { display:grid; justify-items:center; gap:6px; position:relative; font-size:12px; border-radius:12px; min-width:0; }
+    .quick-editor label:focus-within { outline:2px solid var(--on); }
+    .quick-editor svg { box-sizing:content-box; width:18px; height:18px; padding:9px 11px; background:#181818; border-radius:15px; }
+    .quick-editor label:hover svg { background:#303032; }
+    .quick-editor select { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; color-scheme:dark; }
+    .quick-reset { background:transparent; color:var(--dim); border:0; font-size:12px; cursor:pointer; }
+    .quick-reset:hover { color:var(--fg); }
 
     .sw { position: relative; flex: none; width: 40px; height: 24px; }
     .sw input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
@@ -218,6 +226,28 @@
 
   <main>
     <div class="pane active" data-pane="look">
+      <section>
+        <div class="card">
+          <div class="row compact"><div class="t" data-i18n="q_layout">Главный экран</div></div>
+          <div class="seg two" data-seg="compact_hub" data-type="bool" data-default="true" role="group">
+            <span class="pill"></span>
+            <button type="button" data-v="true" data-i18n="q_compact">Минималистичный</button>
+            <button type="button" data-v="false" data-i18n="q_classic">Классический</button>
+          </div>
+          <div id="quickConfig">
+            <div class="row compact">
+              <div class="txt"><div class="t" data-i18n="q_title"></div></div>
+              <button type="button" id="quickReset" class="quick-reset" data-i18n="q_reset"></button>
+            </div>
+            <div class="quick-editor" id="quickEditor"></div>
+            <div class="d" style="margin:0 16px 14px" data-i18n="q_hint"></div>
+          </div>
+          <div class="row">
+            <div class="txt"><div class="t" id="inlineVolumeTitle" data-i18n="q_inline"></div><div class="d" data-i18n="q_inline_d"></div></div>
+            <label class="sw"><input type="checkbox" data-key="inline_volume" aria-labelledby="inlineVolumeTitle"><span></span></label>
+          </div>
+        </div>
+      </section>
       <section>
         <div class="card">
           <div class="row compact">
@@ -453,7 +483,7 @@
         <h2 data-i18n="s_show">Что показывать</h2>
         <div class="card">
           <label class="row" for="devices">
-            <div class="txt"><div class="t" data-i18n="s_devices">Наушники и колонки</div><div class="d" data-i18n="s_devices_d">Название и заряд при подключении</div></div>
+            <div class="txt"><div class="t" data-i18n="s_devices">Устройства и заряд</div><div class="d" data-i18n="s_devices_d">Заряд мыши, наушников, клавиатуры и тосты при подключении</div></div>
             <span class="sw"><input type="checkbox" id="devices" data-key="devices"><span></span></span>
           </label>
           <label class="row" for="clipboard">
@@ -542,7 +572,7 @@
           <div class="row">
             <div class="txt">
               <div class="t" data-i18n="s_gest_media">Музыка и полка</div>
-              <div class="d" data-i18n="s_gest_media_d">Двойной клик по обложке — пауза · свайп двумя пальцами — трек · Esc — закрыть</div>
+              <div class="d" data-i18n="s_gest_media_d"></div>
             </div>
           </div>
         </div>
@@ -567,6 +597,7 @@
   <footer><span data-i18n="s_footer">Значок острова — в трее</span><span id="ver"></span></footer>
 
   <script src="i18n.js"></script>
+  <script src="quick.js"></script>
   <script src="settings.js"></script>
 </body>
 </html>

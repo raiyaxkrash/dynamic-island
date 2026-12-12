@@ -60,6 +60,7 @@ pub struct Shared {
     pub settings: Mutex<Settings>,
     pub stats: Mutex<Stats>,
     pub shelf: Mutex<Vec<ShelfItem>>,
+    pub shelf_undo: Mutex<Option<(std::time::Instant, Vec<ShelfItem>)>>,
     pub clips: Mutex<Vec<clipboard::ClipItem>>,
     pub tray_items: Mutex<Option<TrayItems>>,
     pub snap: Mutex<Map<String, Value>>,
@@ -170,6 +171,17 @@ fn get_audio_devices() -> Value {
 }
 
 #[tauri::command]
+async fn get_devices_battery(app: AppHandle, force: Option<bool>) -> Value {
+    let query = force.unwrap_or(false);
+    let list = tauri::async_runtime::spawn_blocking(move || devices::list_all(query))
+        .await
+        .unwrap_or_default();
+    let v = json!(list);
+    publish(&app, "devices", v.clone());
+    v
+}
+
+#[tauri::command]
 fn set_audio_device(id: String) -> bool {
     audio::set_default_device(&id)
 }
@@ -276,14 +288,39 @@ fn publish_shelf(app: &AppHandle) {
 fn shelf_remove(app: AppHandle, path: String) {
     {
         let shared = app.state::<Shared>();
-        lock(&shared.shelf).retain(|item| item.path != path);
+        let mut items = lock(&shared.shelf);
+        *lock(&shared.shelf_undo) = Some((std::time::Instant::now(), items.clone()));
+        items.retain(|item| item.path != path);
     }
     publish_shelf(&app);
 }
 
 #[tauri::command]
 fn shelf_clear(app: AppHandle) {
-    lock(&app.state::<Shared>().shelf).clear();
+    {
+        let shared = app.state::<Shared>();
+        let mut items = lock(&shared.shelf);
+        *lock(&shared.shelf_undo) = Some((std::time::Instant::now(), std::mem::take(&mut *items)));
+    }
+    publish_shelf(&app);
+}
+
+#[tauri::command]
+fn shelf_undo(app: AppHandle) {
+    {
+        let shared = app.state::<Shared>();
+        let mut items = lock(&shared.shelf);
+        let Some((at, before)) = lock(&shared.shelf_undo).take() else { return };
+        if at.elapsed().as_secs() >= 10 { return; }
+        // Сохраняем новые добавления и никогда не вытесняем их при отмене.
+        for (index, item) in before.into_iter().enumerate() {
+            if items.len() >= shelf::MAX_ITEMS { break; }
+            if !items.iter().any(|other| other.path.eq_ignore_ascii_case(&item.path)) {
+                let pos = index.min(items.len());
+                items.insert(pos, item);
+            }
+        }
+    }
     publish_shelf(&app);
 }
 
@@ -821,6 +858,7 @@ pub fn run() {
             open_privacy_settings,
             open_sound_settings,
             get_audio_devices,
+            get_devices_battery,
             set_audio_device,
             get_audio_sessions,
             set_app_volume,
@@ -830,6 +868,7 @@ pub fn run() {
             open_release_url,
             shelf_remove,
             shelf_clear,
+            shelf_undo,
             shelf_drag,
             shelf_drag_all,
             shelf_reveal,
@@ -901,6 +940,7 @@ pub fn run() {
             media::spawn(handle.clone());
             audio::spawn(handle.clone());
             power::spawn(handle.clone());
+            devices::spawn(handle.clone());
             privacy::spawn(handle.clone());
             sysinfo::spawn(handle.clone());
             keyboard::spawn(handle.clone());

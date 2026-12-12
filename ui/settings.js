@@ -26,6 +26,45 @@
   function lang() { return I18N.resolveLang(cur.lang); }
   function T(k, v) { return I18N.t(lang(), k, v); }
 
+  const quick = window.DI_QUICK;
+  const editor = document.getElementById('quickEditor');
+  const slots = quick.defaults.map((_, index) => {
+    const label = document.createElement('label');
+    const select = document.createElement('select');
+    const name = document.createElement('span');
+    for (const key of quick.keys) select.add(new Option('', key));
+    label.append(name, select);
+    editor.append(label);
+    select.addEventListener('change', () => {
+      const actions = quick.layout(cur);
+      const other = actions.indexOf(select.value);
+      if (other !== -1) actions[other] = actions[index];
+      actions[index] = select.value;
+      set('quick_actions', actions);
+    });
+    return { label, select, name };
+  });
+  document.getElementById('quickReset').addEventListener('click', () => set('quick_actions', quick.defaults));
+
+  function fillQuick(s) {
+    document.getElementById('quickConfig').hidden = s.compact_hub === false;
+    quick.layout(s).forEach((key, index) => {
+      const { label, select, name } = slots[index];
+      if (select.dataset.lang !== lang()) {
+        select.dataset.lang = lang();
+        select.ariaLabel = T('q_slot', { n: index + 1 });
+        for (const opt of select.options) opt.textContent = T('q_' + opt.value);
+      }
+      select.value = key;
+      name.textContent = T('q_' + key);
+      if (label.dataset.action !== key) {
+        label.dataset.action = key;
+        label.querySelector('svg')?.remove();
+        label.insertAdjacentHTML('afterbegin', quick.icon(key));
+      }
+    });
+  }
+
   for (const tb of tabs) {
     tb.addEventListener('click', () => {
       const id = tb.dataset.tab;
@@ -45,11 +84,12 @@
   function fill(s) {
     cur = s || {};
     applyLocale();
+    fillQuick(cur);
     for (const el of inputs) el.checked = !!s[el.dataset.key];
     for (const seg of segs) {
       const key = seg.dataset.seg;
       const isNum = seg.dataset.type === 'num';
-      const val = s[key] ?? seg.dataset.default;
+      const val = String(s[key] ?? seg.dataset.default);
       const buttons = [...seg.querySelectorAll('button')];
       let idx = buttons.findIndex((b) => (isNum ? +b.dataset.v === +val : b.dataset.v === val));
       if (idx < 0) idx = buttons.findIndex((b) => (isNum ? +b.dataset.v === +seg.dataset.default : b.dataset.v === seg.dataset.default));
@@ -100,7 +140,7 @@
     const key = seg.dataset.seg;
     const isNum = seg.dataset.type === 'num';
     seg.querySelectorAll('button').forEach((b) =>
-      b.addEventListener('click', () => set(key, isNum ? +b.dataset.v : b.dataset.v))
+      b.addEventListener('click', () => set(key, isNum ? +b.dataset.v : seg.dataset.type === 'bool' ? b.dataset.v === 'true' : b.dataset.v))
     );
   }
   for (const sw of swatches) {
@@ -236,7 +276,7 @@
     if (e.key === 'Escape') win.close();
   });
 
-  if (window.__TAURI__.event) {
+  if (tauri?.event) {
     window.__TAURI__.event.listen('settings', () => {
       invoke('get_settings').then(fill).catch(() => {});
     });

@@ -36,10 +36,10 @@
     <!-- наведение без музыки: часы, батарея, таймер -->
     <div class="view v-home" data-view="home">
       <div class="h-top st" style="--i:0">
-        <div class="clk">
+        <button type="button" class="clk" id="clockBtn" data-a="open-stats">
           <span class="time" data-live="time">00:00</span>
           <span class="date" data-live="date"></span>
-        </div>
+        </button>
         <div class="h-right">
           <button type="button" class="dev-chip upd-chip" id="updBadge" data-a="open-update" hidden>↑</button>
           <button type="button" class="dev-chip shelf-chip" id="clipsBtn" data-a="open-clips" hidden>
@@ -51,15 +51,17 @@
             <span id="shelfCount">0</span>
           </button>
           <button type="button" class="dev-chip" id="devChip" data-a="open-audio" hidden><span class="dev-chip-ico" id="devChipIco"></span><span class="dev-chip-pct" id="devChipPct" hidden></span></button>
-          <div class="batt" id="clkBatt" hidden>
+          <button type="button" class="dev-chip periph-chip" id="periphChip" data-a="open-devices" hidden><span class="dev-chip-ico" id="periphChipIco"></span><span class="dev-chip-pct" id="periphChipPct"></span><span class="dev-chip-more" id="periphChipMore" hidden></span></button>
+          <button type="button" class="batt" id="clkBatt" data-a="open-devices" hidden>
             <span id="clkPct">100%</span>
             <svg class="batt-ico" viewBox="0 0 30 14" aria-hidden="true">
               <rect x="0.75" y="0.75" width="25" height="12.5" rx="3.6" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.5"/>
               <rect x="27.5" y="4.5" width="2" height="5" rx="1" fill="currentColor" fill-opacity=".45"/>
               <rect class="bfill" x="2.5" y="2.5" width="21.5" height="9" rx="2.2" fill="currentColor"/>
             </svg>
-          </div>
+          </button>
           <button type="button" class="media-visibility media-restore" id="mediaRestore" data-a="show-media" aria-label="Вернуть плеер" title="Вернуть плеер" hidden>
+            <span class="art hub-cover empty"></span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m10 8.8 5 3.2-5 3.2Z" fill="currentColor"/></svg>
           </button>
           <button type="button" class="gear mic-btn" id="micMuteBtn" data-a="mic-mute-toggle" aria-label="Микрофон">
@@ -74,7 +76,12 @@
           </button>
         </div>
       </div>
+      <div class="p-head quick-head">
+        <button type="button" class="round sm" data-a="panel-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button>
+        <span class="p-title" id="quickTitle"></span>
+      </div>
       <button type="button" class="priv st" id="privLine" data-a="privacy-settings" style="--i:1" title="Открыть параметры конфиденциальности Windows" hidden></button>
+      <div class="quick-grid st" id="quickGrid" style="--i:2"></div>
       <div class="sys st" id="sysRow" style="--i:2">
         <div class="meter"><span class="ml" data-i18n="cpu">ЦП</span><span class="mt"><span class="mf" id="cpuFill"></span></span><span class="mv" id="cpuVal">0%</span></div>
         <div class="meter"><span class="ml" data-i18n="mem">Память</span><span class="mt"><span class="mf" id="memFill"></span></span><span class="mv" id="memVal">0%</span></div>
@@ -135,15 +142,15 @@
     <!-- музыка, развёрнуто -->
     <div class="view v-music" data-view="music">
       <div class="m-top st" style="--i:0" id="mTop">
-        <div class="art art-l"></div>
+        <button type="button" class="art art-l empty" id="musicCover" data-a="collapse"></button>
         <div class="meta">
           <button type="button" class="src" id="mediaSrc" data-a="cycle-media" title="Переключить источник"></button>
           <div class="title" data-bind="title"></div>
           <div class="artist" data-bind="artist"></div>
         </div>
         <div class="m-side">
-          <div class="eq"></div>
-          <button type="button" class="mchip" data-a="go-home">
+          <button type="button" class="eq-button" id="eqButton" data-a="open-audio"><span class="eq"></span></button>
+          <button type="button" class="mchip" data-a="open-timer">
             <svg class="ring ring-xs" viewBox="0 0 20 20" aria-hidden="true"><circle class="rbg" cx="10" cy="10" r="8"/><circle class="rfg" cx="10" cy="10" r="8"/></svg>
             <span data-live="tleft">0:00</span>
           </button>
@@ -153,6 +160,7 @@
         </button>
       </div>
       <div class="m-bar st" style="--i:1" id="bar">
+        <button type="button" class="inline-mute" data-a="mute-toggle" id="inlineMute"></button>
         <span class="t" id="tCur">0:00</span>
         <div class="track-hit" id="seek"><div class="track"><div class="fill" id="fill"></div></div></div>
         <span class="t" id="tLeft">-0:00</span>
@@ -275,9 +283,14 @@
           <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
         <div class="audio-tabs" id="audioTabs">
+          <span id="audioTitle" class="p-title"></span>
+          <button type="button" class="round sm" id="audioSwitch" data-a="audio-toggle"></button>
           <button type="button" class="atab active" data-a="audio-tab" data-tab="devices" data-i18n="audio_tab_devices">Устройства</button>
           <button type="button" class="atab" data-a="audio-tab" data-tab="mixer" data-i18n="audio_tab_mixer">Микшер</button>
         </div>
+        <button type="button" class="round sm" data-a="open-devices" id="audioBattBtn" aria-label="Устройства и заряд" title="Устройства и заряд">
+          <svg viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M21 10.5v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="5.5" y="9.5" width="8" height="5" rx="1" fill="currentColor"/></svg>
+        </button>
         <button type="button" class="round sm" data-a="sound-settings" id="soundSettingsBtn" aria-label="Параметры звука">
           <svg viewBox="0 0 24 24"><path d="M14 5h6v6M20 5l-9 9M10 7H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
@@ -297,6 +310,7 @@
         <div class="track-hit a-vol-hit" id="aBrightHit"><div class="track"><div class="fill bfill-bar" id="aBrightFill"></div></div></div>
         <span class="a-vol-pct" id="aBrightPct">100%</span>
       </div>
+      <div id="audioError" class="audio-error" role="status" hidden></div>
       <div class="audio-list audio-devs" id="audioList"></div>
       <div class="audio-list audio-devs" id="mixerList" hidden></div>
     </div>
@@ -313,6 +327,7 @@
         <button type="button" class="pill sm-pill" id="shelfClearBtn" data-a="shelf-clear" data-i18n="shelf_clear">Очистить</button>
       </div>
       <div class="shelf-grid" id="shelfGrid"></div>
+      <div class="undo-row" id="shelfUndo" hidden><span data-i18n="q_removed"></span><button type="button" class="pill sm-pill" data-a="shelf-undo" data-i18n="q_undo"></button></div>
       <div class="shelf-hint" id="shelfHint" data-i18n="shelf_hint">Бросьте файлы сюда или тяните обратно в нужное окно</div>
     </div>
 
@@ -328,9 +343,26 @@
       <div class="audio-list clips-list" id="clipsList"></div>
       <div class="shelf-hint" id="clipsEmpty" data-i18n="clips_empty">Скопируйте текст — последние 6 записей появятся здесь</div>
     </div>
+
+    <!-- заряд всех устройств (мышь, наушники, клавиатура, ноутбук) -->
+    <div class="view v-panel v-devices" data-view="devices">
+      <div class="p-head">
+        <button type="button" class="round sm" data-a="panel-back" aria-label="Назад">
+          <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <span class="p-title" data-i18n="devices_title">Устройства и заряд</span>
+        <button type="button" class="pill sm-pill dev-refresh-btn" id="devRefreshBtn" data-a="devices-refresh">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span data-i18n="devices_refresh">Обновить</span>
+        </button>
+      </div>
+      <div class="audio-list dev-batt-list" id="devicesList"></div>
+      <div class="amix-empty" id="devicesEmpty" data-i18n="devices_empty" hidden>Нет беспроводных устройств с датчиком заряда</div>
+    </div>
   </div>
 
   <script src="i18n.js"></script>
+  <script src="quick.js"></script>
   <script src="spring.js"></script>
   <script src="island.js"></script>
 </body>
